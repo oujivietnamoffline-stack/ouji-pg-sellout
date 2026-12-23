@@ -17,7 +17,7 @@
 <div class="tools"><label><span data-en="Store">Cửa hàng</span><select id="rs"></select></label><button id="rq"><span data-en="Open stock count">Mở đợt kiểm kho</span></button><button id="rx"><span data-en="Close count">Đóng đợt</span></button><button id="csvk"><span data-en="Download stock CSV">Tải CSV kiểm kho</span></button></div>
 <div class="scroll" id="cnt" style="margin-top:10px"></div><h2 style="margin-top:18px" data-en="Latest count">Số đếm gần nhất</h2><div class="scroll" id="stock"></div></section>
 </div></main>
-<script src="config.js"></script><script src="lang.js?v=3"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=3"></script><script>
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nf=n=>Math.round(n).toLocaleString(LOC()),vn=d=>d.split('-').reverse().join('/'),pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 let D,V,key='';try{key=localStorage.getItem('pg_admin')||''}catch(e){}

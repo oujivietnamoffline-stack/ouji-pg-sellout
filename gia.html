@@ -13,7 +13,7 @@
 <section class="card"><h2 data-en="Price history">Lịch sử giá</h2><div class="scroll" id="log"></div></section>
 <p><a href="admin.html" data-en="Back to report">Quay lại báo cáo</a></p>
 <div class="bar"><div><p id="sum"></p><button class="pri" id="send"><span data-en="Save new prices">Lưu giá mới</span></button></div></div></form></main>
-<script src="config.js"></script><script src="lang.js?v=3"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=3"></script><script>
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),nf=n=>Number(n).toLocaleString(LOC()),vn=d=>d.split('-').reverse().join('/');
 let D,key='',use=[],val={};try{key=localStorage.getItem('pg_admin')||''}catch(e){}
 const err=m=>{$('err').hidden=!m;$('err').textContent=E(m||'');if(m)$('err').scrollIntoView({block:'center'})};

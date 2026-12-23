@@ -1,3 +1,3 @@
-// Dán link Web app của Apps Script (kết thúc bằng /exec) vào giữa hai dấu nháy.
+// Link Web app của Apps Script (kết thúc bằng /exec).
 // KHÔNG ghi PIN, mã admin, tên PG hay doanh số vào repo này: ai có link cũng đọc được.
-window.API_URL = "https://script.google.com/macros/s/AKfycbws8yXFMQtlCVChxgtBlwAw43A2XDFQ6oFmJsbHQWdY7qxIOcn4EErGWlaHPwAI3aAyFA/exec";
+window.API_URL = "https://script.google.com/macros/s/AKfycbxBD1gL7NZtb6pMvhbgyR4EEvjDS_EpGMBA6xYezGAgvAF80mEaf_YCjznHARGbPMPjCQ/exec";
