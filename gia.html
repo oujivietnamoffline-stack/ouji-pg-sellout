@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>PG Lead: đổi giá</title><link rel="stylesheet" href="app.css"></head><body>
+<header><h1>Đổi giá theo account</h1><p>Chỉ dành cho PG Lead</p></header>
+<main><div class="err" id="err" role="alert" hidden></div>
+<form class="card" id="login"><label>Mã admin<input id="key" type="password" autocomplete="current-password" required></label><br><button class="pri">Vào đổi giá</button></form>
+<form id="form" hidden novalidate>
+<section class="card"><label>Account<select id="acc"></select></label>
+<div class="row" style="margin:10px 0 0"><label>Áp dụng từ ngày<input type="date" id="from"></label><label>Đến hết ngày (nếu có)<input type="date" id="to"></label></div>
+<div class="note" id="hint"></div><div class="note" id="done" hidden></div></section>
+<div id="items"></div>
+<section class="card"><label>Thêm SKU khác (gõ tên hoặc mã vạch)<input id="find" autocomplete="off"></label><div id="found"></div></section>
+<section class="card"><h2>Lịch sử giá</h2><div class="scroll" id="log"></div></section>
+<p><a href="admin.html">Quay lại báo cáo</a></p>
+<div class="bar"><div><p id="sum"></p><button class="pri" id="send">Lưu giá mới</button></div></div></form></main>
+<script src="config.js"></script><script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),nf=n=>Number(n).toLocaleString('vi-VN'),vn=d=>d.split('-').reverse().join('/');
+let D,key='',use=[],val={};try{key=localStorage.getItem('pg_admin')||''}catch(e){}
+const err=m=>{$('err').hidden=!m;$('err').textContent=m||'';if(m)$('err').scrollIntoView({block:'center'})};
+async function api(o){if(!window.API_URL)throw Error('Chưa cấu hình API_URL trong config.js');let j;try{j=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({key,...o})})).json()}catch(e){throw Error('Không nối được với máy chủ. Kiểm tra mạng rồi thử lại.')}if(!j.ok)throw Error(j.error);return j}
+async function load(acc,date,keep){D=await api({action:'prices',acc,date});try{localStorage.setItem('pg_admin',key)}catch(e){}
+  $('login').hidden=true;$('form').hidden=false;if(!keep){val={};use=[...D.use]}
+  $('acc').innerHTML='<optgroup label="Cả account">'+D.accounts.map(a=>`<option>${esc(a)}</option>`).join('')+'</optgroup><optgroup label="Riêng 1 cửa hàng">'+D.stores.map(s=>`<option value="${esc(s[0])}">${esc(s[1])}</option>`).join('')+'</optgroup>';
+  $('acc').value=D.acc;$('from').value=D.date;draw()}
+function draw(){const nm=Object.fromEntries(D.skus.map(s=>[s[0],s]));
+  $('items').innerHTML=use.map(k=>{const s=nm[k]||[k,k,''],p=D.now[k];return `<section class="card sku" style="display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:end"><div style="align-self:center"><h3>${esc(s[1])}</h3><div class="code" style="margin:2px 0 0">${esc(s[2])} · ${esc(k)}<br>${p?`Giá ngày ${vn(D.date).slice(0,5)}: <b>${nf(p.price)} đ</b>${p.to?' (đến '+vn(p.to).slice(0,5)+')':''}`:'<span style="color:var(--warn)">Chưa có giá</span>'}</div></div><div class="nums key" style="display:block"><label>Giá mới (đ)<input inputmode="numeric" data-k="${esc(k)}" value="${val[k]?nf(val[k]):''}" placeholder="Giữ nguyên"></label></div></section>`}).join('')||'<div class="card">Account này chưa có SKU. Thêm ở ô bên dưới.</div>';
+  $('log').innerHTML=D.log.length?`<table><thead><tr><th>Áp dụng</th><th>SKU</th><th class="n">Giá</th><th></th></tr></thead><tbody>${D.log.map((x,n)=>`<tr><td>${vn(x.from).slice(0,5)}${x.to?' đến '+vn(x.to).slice(0,5):' trở đi'}</td><td>${esc(x.name)}</td><td class="n">${nf(x.price)}</td><td><a href="#" data-del="${n}">Xoá</a></td></tr>`).join('')}</tbody></table>`:'<div class="note">Chưa có giá nào.</div>';hint()}
+function hint(){const f=$('from').value,t=$('to').value;$('hint').textContent=!f?'Chọn ngày áp dụng.':t?`Giá khuyến mãi: dùng từ ${vn(f)} đến hết ${vn(t)}, sau đó tự về giá thường.`:`Dùng từ ${vn(f)} cho đến khi bạn đổi lần nữa. Không cần nhập lại mỗi ngày.`;$('sum').textContent=`${Object.values(val).filter(Boolean).length} SKU đổi giá`}
+const busy=async(f)=>{err('');$('send').disabled=true;try{await f()}catch(e){err(e.message)}$('send').disabled=false};
+$('form').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){const v=e.target.value.replace(/\D/g,'').slice(0,9);val[k]=v?Number(v):0;e.target.value=v?nf(v):'';hint()}});
+const leave=()=>!Object.values(val).some(Boolean)||confirm('Giá vừa nhập chưa lưu sẽ bị bỏ. Tiếp tục?');
+$('acc').onchange=()=>{if(!leave()){$('acc').value=D.acc;return}$('done').hidden=true;busy(()=>load($('acc').value,$('from').value))};
+$('from').onchange=()=>{if($('from').value)busy(()=>load(D.acc,$('from').value,true));else hint()};$('to').onchange=hint;
+$('find').oninput=()=>{const w=$('find').value.toLowerCase().split(/\s+/).filter(Boolean);$('found').innerHTML=!w.length?'':D.skus.filter(s=>!use.includes(s[0])&&w.every(x=>s.join(' ').toLowerCase().includes(x))).slice(0,8).map(s=>`<button type="button" data-add="${esc(s[0])}" style="width:100%;text-align:left;margin-top:6px;font-weight:500">${esc(s[1])}</button>`).join('')||'<div class="note">Không tìm thấy SKU.</div>'};
+document.addEventListener('click',e=>{const a=e.target.dataset;if(a.add){use.push(a.add);$('find').value='';$('found').innerHTML='';draw()}
+  if(a.del){e.preventDefault();const x=D.log[a.del];if(confirm(`Xoá giá ${nf(x.price)} đ của ${x.name}? Doanh thu các ngày dùng giá này sẽ tính lại.`))busy(async()=>{await api({action:'delprice',acc:D.acc,sku:x.sku,from:x.from,to:x.to});await load(D.acc,D.date,true)})}});
+$('form').onsubmit=e=>{e.preventDefault();const it=Object.entries(val).filter(x=>x[1]).map(([sku,price])=>({sku,price})),f=$('from').value,t=$('to').value;
+  if(!it.length)return err('Chưa nhập giá mới nào.');if(!f)return err('Chọn ngày áp dụng.');if(t&&t<f)return err('Ngày kết thúc phải sau ngày áp dụng.');
+  const odd=it.filter(i=>i.price<1000||(D.now[i.sku]&&Math.abs(i.price/D.now[i.sku].price-1)>.5));
+  const nm=Object.fromEntries(D.skus.map(s=>[s[0],s[1]]));if(odd.length&&!confirm('Giá lệch nhiều so với trước, kiểm tra lại số 0:\n'+odd.map(i=>nm[i.sku]+': '+nf(i.price)+' đ').join('\n')+'\nVẫn lưu?'))return;
+  if(f<D.today&&!confirm('Ngày áp dụng ở quá khứ. Doanh thu từ '+vn(f)+' sẽ tính lại. Tiếp tục?'))return;
+  busy(async()=>{const r=await api({action:'setprice',acc:D.acc,from:f,to:t,items:it});await load(D.acc,f);$('done').hidden=false;$('done').textContent=`Đã lưu ${r.saved} giá.`+(r.recalc?` Đã tính lại doanh thu ${r.recalc} dòng bán.`:'');scrollTo(0,0)})};
+$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();load().catch(x=>err(x.message))};if(key)load().catch(x=>err(x.message));
+</script></body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>PG Lead: báo cáo sell out</title><link rel="stylesheet" href="app.css"></head><body>
+<header><h1>PG Lead: báo cáo sell out</h1><p id="who">Nhập mã admin để xem</p></header>
+<main class="wide"><div class="err" id="err" role="alert" hidden></div>
+<form class="card" id="login"><label>Mã admin<input id="key" type="password" autocomplete="current-password" required></label><br><button class="pri">Xem báo cáo</button></form>
+<div id="app" hidden>
+<section class="card tools"><label>Từ ngày<input type="date" id="from"></label><label>Đến ngày<input type="date" id="to"></label>
+<label>Chuỗi<select id="chain"></select></label><button id="bT">Hôm nay</button><button id="bY">Hôm qua</button><button id="bM">Từ đầu tháng</button></section>
+<div class="kpis" id="kpi"></div>
+<section class="card tools"><a href="gia.html"><button type="button">Đổi giá</button></a><button id="copy">Chép báo cáo gửi Zalo</button><button id="csv">Tải CSV</button><a id="sheet" target="_blank" rel="noopener"><button type="button">Mở Google Sheet</button></a><button id="logout">Đăng xuất</button></section>
+<section class="card"><h2>PG chưa báo cáo</h2><div class="scroll" id="miss"></div></section>
+<div class="two"><section class="card"><h2>Doanh thu MTD theo PG (triệu đồng)</h2><div class="scroll" id="byPg"></div></section><section class="card"><h2>Theo cửa hàng</h2><div class="scroll" id="bySt"></div></section></div>
+<section class="card"><h2>Theo SKU</h2><div class="scroll" id="bySku"></div></section>
+<section class="card"><h2>Ghi nhận từ cửa hàng</h2><div class="scroll" id="notes"></div></section>
+<section class="card"><h2>Kiểm kho theo đợt</h2><p style="margin:-4px 0 10px;font-size:14px;color:var(--mute)">Mở đợt thì PG mới thấy trang kiểm kho. Nhận đủ số thì đóng đợt để khoá.</p>
+<div class="tools"><label>Cửa hàng<select id="rs"></select></label><button id="rq">Mở đợt kiểm kho</button><button id="rx">Đóng đợt</button><button id="csvk">Tải CSV kiểm kho</button></div>
+<div class="scroll" id="cnt" style="margin-top:10px"></div><h2 style="margin-top:18px">Số đếm gần nhất</h2><div class="scroll" id="stock"></div></section>
+</div></main>
+<script src="config.js"></script><script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=n=>Math.round(n).toLocaleString('vi-VN'),vn=d=>d.split('-').reverse().join('/'),pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+let D,V,key='';try{key=localStorage.getItem('pg_admin')||''}catch(e){}
+async function load(from,to){$('err').hidden=true;try{
+  if(!window.API_URL)throw Error('Chưa cấu hình API_URL trong config.js');
+  const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'admin',key,from,to})}).catch(()=>{throw Error('Không kết nối được. Kiểm tra mạng rồi thử lại.')});
+  const j=await r.json().catch(()=>{throw Error('Máy chủ không phản hồi đúng. Kiểm tra lại link Web app.')});if(!j.ok)throw Error(j.error);D=j;
+  try{localStorage.setItem('pg_admin',key)}catch(e){}
+  $('login').hidden=true;$('app').hidden=false;$('from').value=D.from;$('to').value=D.to;
+  if(/^https:\/\/docs\.google\.com\//.test(D.sheetUrl))$('sheet').href=D.sheetUrl;const c=$('chain').value;$('chain').innerHTML='<option value="">Tất cả</option>'+[...new Set(D.rows.map(r=>r.chain))].filter(Boolean).sort().map(x=>`<option>${esc(x)}</option>`).join('');
+  $('chain').value=[...$('chain').options].some(o=>o.value===c)?c:'';draw()}catch(e){$('err').hidden=false;$('err').textContent=e.message}}
+function tbl(h,rows,empty){return rows.length?`<table><thead><tr>${h.map(x=>`<th class="${x[1]||''}">${x[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${h[i][1]||''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<div class="note">${empty}</div>`}
+function group(rows,k){const m={};rows.forEach(r=>{const g=m[r[k]]=m[r[k]]||{k:r[k],r,sold:0,gross:0,target:0};g.sold+=+r.sold||0;g.gross+=+r.gross||0;g.target+=+r.target||0});return Object.values(m).sort((a,b)=>b.sold-a.sold)}
+const one=()=>D.from===D.to;
+function draw(){const ch=$('chain').value,all=D.rows.filter(r=>!ch||r.chain===ch),R=all.filter(r=>r.sku),sum=k=>R.reduce((a,r)=>a+(+r[k]||0),0);
+  const got=new Set(D.rows.filter(r=>r.d===D.to).map(r=>r.id)),miss=D.pgs.filter(p=>!got.has(p.id)),off=D.rows.filter(r=>r.d===D.to&&r.att==='Off');
+    const mil=n=>(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1});V={R,miss,off,mil,noP:R.filter(r=>r.gross==null).reduce((a,r)=>a+(+r.sold||0),0),sold:sum('sold'),gross:sum('gross'),priced:R.some(r=>r.gross!=null)};
+  V.pg=D.pgs.filter(p=>!ch||p.chains.includes(ch)).sort((a,b)=>(a.target?a.mtd/a.target:9)-(b.target?b.mtd/b.target:9)||b.mtd-a.mtd);const wt=V.pg.filter(p=>p.target);V.mT=wt.reduce((a,p)=>a+p.target,0);V.mS=wt.reduce((a,p)=>a+p.mtd,0);
+  $('who').textContent=one()?'Ngày '+vn(D.to):vn(D.from)+' đến '+vn(D.to);
+  $('kpi').innerHTML=[['Doanh thu',V.priced?mil(V.gross)+' tr':'Chưa có giá'],['Bán ra (sản phẩm)',nf(V.sold)],['MTD đạt target',V.mT?pc(V.mS,V.mT):'Chưa có target'],['MTD còn thiếu (gap)',V.mT?mil(Math.max(V.mT-V.mS,0))+' tr':'Chưa có target'],['PG đã báo '+vn(D.to).slice(0,5),got.size+'/'+D.pgs.length]].map(x=>`<div class="card"><span>${x[0]}</span><b ${/^Chưa/.test(x[1])?'style="font-size:16px"':''}>${x[1]}</b></div>`).join('');
+  $('miss').innerHTML=(V.noP?`<div class="note warn" style="margin:0 0 10px">${nf(V.noP)} sản phẩm bán ra chưa có giá nên chưa tính vào doanh thu: ${[...new Set(R.filter(r=>r.gross==null&&+r.sold).map(r=>esc(r.name+' ('+r.chain+')')))].join('; ')}. Bấm Đổi giá để bổ sung.</div>`:'')+(miss.length?tbl([['PG'],['Cửa hàng']],miss.map(p=>[esc(p.name),esc(p.store)])):'<div class="note">Tất cả PG đã báo cáo.</div>')+(off.length?'<div class="note">Báo nghỉ: '+off.map(r=>esc(r.pg)).join(', ')+'</div>':'');
+  const rv=$('rs').value;$('rs').innerHTML='<option value="ALL">Tất cả cửa hàng</option>'+D.counts.map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('');if(rv)$('rs').value=rv;
+  $('cnt').innerHTML=tbl([['Cửa hàng'],['Đếm lần cuối'],['Đợt đang mở']],D.counts.map(c=>[esc(c.name),c.last?vn(c.last):'Chưa đếm',!c.req?'–':c.left?`<span class="tag warn">Từ ${vn(c.req).slice(0,5)}, ${c.left<0?'chưa đếm':'còn '+c.left+' SKU'}</span>`:'<span class="tag">Đã đếm xong</span>']),'Chưa có cửa hàng.');
+  $('stock').innerHTML=tbl([['Cửa hàng'],['SKU'],['Tồn đếm','n'],['Ngày đếm','n'],['Đã bán từ đó','n'],['Kỳ trước','n'],['Nhập suy ra','n']],[...D.stock].sort((a,b)=>a.store.localeCompare(b.store)||a.name.localeCompare(b.name)).map(s=>[esc(s.store),esc(s.name),s.qty?nf(s.qty):'<span class="tag bad">Hết</span>',vn(s.d),nf(s.since),s.prev==null?'–':nf(s.prev)+' ('+vn(s.prevD).slice(0,5)+')',s.inn==null?'–':s.inn<0?`<span class="tag bad">Thiếu ${nf(-s.inn)}</span>`:nf(s.inn)]),'Chưa có số kiểm kho.')+(D.stock.some(s=>s.prev!=null)?'<div class="note">Nhập suy ra = tồn đếm + đã bán giữa hai kỳ − tồn kỳ trước. "Thiếu" nghĩa là hàng mất nhiều hơn số bán đã báo, cần kiểm tra lại.</div>':'');
+  const g=(k,l,f)=>tbl([[l],['Bán ra','n'],['Doanh thu (tr)','n']],group(R,k).map(x=>[f(x.r),nf(x.sold),mil(x.gross)]),'Chưa có dữ liệu.');
+  const so={};group(R,'id').forEach(x=>so[x.k]=x.gross);$('byPg').innerHTML=tbl([['PG'],[one()?'Trong ngày':'Trong kỳ','n'],['MTD','n'],['Target','n'],['Đạt','n'],['Gap','n']],V.pg.map(p=>[esc(p.name),mil(so[p.id]||0),mil(p.mtd),p.target?mil(p.target):'–',pc(p.mtd,p.target),!p.target?'–':p.mtd>=p.target?'<span class="tag">Vượt '+mil(p.mtd-p.target)+'</span>':mil(p.target-p.mtd)]),'Chưa có PG.');$('bySt').innerHTML=g('store','Cửa hàng',r=>esc(r.store));$('bySku').innerHTML=g('sku','SKU',r=>esc(r.name));
+  const ns={};all.forEach(r=>{if(r.promo||r.comp||r.feedback||r.issue||r.photo)ns[r.d+r.id+r.store]=r});
+  $('notes').innerHTML=tbl([['Ngày'],['PG / cửa hàng'],['Nội dung']],Object.values(ns).map(r=>[vn(r.d).slice(0,5),esc(r.pg)+'<br>'+esc(r.store),[['Cần hỗ trợ',r.issue],['Đối thủ',r.comp],['Khách hàng',r.feedback],['Khuyến mãi',r.promo]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join('<br>')+(/^https:\/\//.test(r.photo)?`<br><a href="${esc(r.photo)}" target="_blank" rel="noopener">Xem ảnh</a>`:'')]),'Chưa có ghi nhận.')}
+function report(){const L=[`BÁO CÁO SELL OUT ${one()?vn(D.to):vn(D.from)+' - '+vn(D.to)}${$('chain').value?' - '+$('chain').value:''}`,`Doanh thu: ${nf(V.gross)} đ (${nf(V.sold)} sản phẩm)`];
+  if(V.mT)L.push(`MTD: ${V.mil(V.mS)}/${V.mil(V.mT)} tr (${pc(V.mS,V.mT)}), gap ${V.mil(Math.max(V.mT-V.mS,0))} tr`,'','MTD theo PG:',...V.pg.filter(p=>p.target).map(p=>`- ${p.name}: ${V.mil(p.mtd)}/${V.mil(p.target)} tr (${pc(p.mtd,p.target)})`));
+  if(V.noP)L.push(`Lưu ý: ${nf(V.noP)} sản phẩm chưa có giá, chưa tính doanh thu`);
+  L.push('','Theo cửa hàng:',...group(V.R,'store').map(g=>`- ${g.k}: ${V.mil(g.gross)} tr (${nf(g.sold)} sp)`));
+  L.push('',V.miss.length?`Chưa báo cáo (${V.miss.length}): ${V.miss.map(p=>p.name).join(', ')}`:'Tất cả PG đã báo cáo.');return L.join('\n')}
+$('copy').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);$('copy').textContent='Đã chép';setTimeout(()=>$('copy').textContent='Chép báo cáo gửi Zalo',1800)}catch(e){prompt('Chép nội dung:',t)}};
+const dl=(k,rows,name)=>{const q=(v,c)=>{v=String(v??'');if(c==='sku'&&/^\d{12,}$/.test(v))return `"=""${v}"""`;return '"'+v.replace(/"/g,'""')+'"'};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[k.join(','),...rows.map(r=>k.map(c=>q(r[c],c)).join(','))].join('\r\n')],{type:'text/csv'}));a.download=name;a.click()};
+$('csv').onclick=()=>dl(['d','id','pg','chain','store','sku','name','brand','sold','gross','att','tin','tout','promo','comp','feedback','issue','photo','at'],D.rows.filter(r=>!$('chain').value||r.chain===$('chain').value),`sell-out_${D.from}_${D.to}.csv`);
+$('csvk').onclick=()=>dl(['store','sku','name','qty','d','pg','since','prev','prevD','inn','note'],D.stock,`kiem-kho_${D.today}.csv`);
+async function ask(cancel){const n=$('rs').selectedOptions[0].textContent;if(!confirm((cancel?'Đóng đợt kiểm kho: ':'Mở đợt kiểm kho mới: ')+n+'?'))return;
+  try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'request',key,store:$('rs').value,cancel})}),j=await r.json();if(!j.ok)throw Error(j.error);await load(D.from,D.to)}catch(e){$('err').hidden=false;$('err').textContent=e.message;scrollTo(0,0)}}
+$('rq').onclick=()=>ask(false);$('rx').onclick=()=>ask(true);
+$('from').onchange=$('to').onchange=()=>{if($('from').value&&$('to').value)load($('from').value,$('to').value)};$('chain').onchange=draw;
+$('bT').onclick=()=>load(D.today,D.today);$('bY').onclick=()=>{const y=new Date(D.today+'T12:00:00Z');y.setUTCDate(y.getUTCDate()-1);const s=y.toISOString().slice(0,10);load(s,s)};$('bM').onclick=()=>load(D.today.slice(0,8)+'01',D.today);
+$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();load()};$('logout').onclick=()=>{try{localStorage.removeItem('pg_admin')}catch(e){}location.reload()};
+if(key)load();
+</script></body></html>

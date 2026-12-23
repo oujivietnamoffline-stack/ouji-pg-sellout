@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>PG nhập sell out</title><link rel="stylesheet" href="app.css"></head><body>
+<header><h1>Báo cáo sell out hằng ngày</h1><p id="who">Đăng nhập để bắt đầu</p></header>
+<main>
+<div class="err" id="err" role="alert" hidden></div>
+<form class="card" id="login"><h2>Đăng nhập</h2>
+<div class="row"><label>Mã nhân viên<input id="id" autocapitalize="characters" autocomplete="username" placeholder="VNP01" required></label>
+<label>Mã PIN<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label></div>
+<button class="pri">Vào nhập số</button></form>
+<form id="form" hidden novalidate>
+<section class="card" id="mtd"></section>
+<section class="card"><div class="row" style="margin:0"><label>Ngày<select id="date"></select></label><label>Cửa hàng<select id="store"></select></label></div>
+<a class="note warn" id="req" href="kiemkho.html" style="display:block;font-weight:600" hidden></a><div class="note" id="state" hidden></div></section>
+<div id="items" class="work"></div>
+<section class="card work"><label>Thêm SKU khác (gõ tên hoặc mã vạch)<input id="find" autocomplete="off" placeholder="Ví dụ: Dynamo 2.5kg"></label><div id="found"></div></section>
+<details class="card"><summary style="cursor:pointer;min-height:28px">Báo nghỉ, giờ ca, ghi chú (nếu có)</summary>
+<label style="margin-top:10px">Hôm nay bạn<select id="att"><option value="Working">Đi làm</option><option value="Off">Nghỉ</option></select></label>
+<div class="work"><div class="row" style="margin:10px 0"><label>Giờ vào ca<input type="time" id="tin"></label><label>Giờ ra ca<input type="time" id="tout"></label></div>
+<label>Khuyến mãi / hoạt động<textarea id="promo" rows="1"></textarea></label><label>Đối thủ<textarea id="comp" rows="1"></textarea></label>
+<label>Phản hồi khách hàng<textarea id="feedback" rows="1"></textarea></label><label>Vấn đề cần hỗ trợ<textarea id="issue" rows="1"></textarea></label>
+<label>Link ảnh<input id="photo" type="url"></label></div></details>
+<button type="button" id="logout">Đăng xuất</button>
+<div class="bar"><div><p id="sum"></p><button class="pri" id="send">Gửi báo cáo</button></div></div>
+</form></main>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const TXT=['promo','comp','feedback','issue','photo'];
+let D=null,items=[],cred=LS.get('pg_cred');
+async function api(o){
+  if(!window.API_URL)throw Error('Chưa cấu hình API_URL trong config.js');
+  let r;try{r=await fetch(API_URL,{method:'POST',body:JSON.stringify(o)})}catch(e){throw Error(navigator.onLine?'Không nối được với máy chủ. Thử lại sau ít phút, nếu vẫn lỗi báo PG Lead.':'Mất mạng. Số đã nhập vẫn được giữ trên máy, hãy gửi lại khi có mạng.')}
+  let j;try{j=await r.json()}catch(e){throw Error('Máy chủ không phản hồi đúng. Thử lại hoặc báo PG Lead.')}
+  if(!j.ok)throw Error(j.error);return j}
+function err(m){$('err').hidden=!m;$('err').textContent=m||'';if(m)$('err').scrollIntoView({block:'center'})}
+const dk=()=>'pg_draft_'+cred.id+D.date+D.store,val=v=>v===''||v==null?0:Number(v);
+async function load(date,store){
+  err('');D=await api({action:'day',...cred,date,store});LS.set('pg_cred',cred);
+  $('login').hidden=true;$('form').hidden=false;$('who').textContent=D.name;
+  const y=new Date(D.today+'T12:00:00Z');y.setUTCDate(y.getUTCDate()-1);const yd=y.toISOString().slice(0,10),vn=d=>d.split('-').reverse().join('/');
+  $('date').innerHTML=`<option value="${D.today}">Hôm nay ${vn(D.today).slice(0,5)}</option><option value="${yd}">Hôm qua ${vn(yd).slice(0,5)}</option>`;$('date').value=D.date;
+  $('store').innerHTML=D.stores.map(s=>`<option value="${esc(s.code)}">${esc(s.name)}</option>`).join('');$('store').value=D.store;
+  const dr=D.locked?null:LS.get(dk()),src=dr||D.mine||{};
+  $('att').value=src.att||'Working';$('tin').value=src.tin||'';$('tout').value=src.tout||'';TXT.forEach(t=>$(t).value=(src[t]||'').trim());
+  items=(src.items||[]).map(x=>({...x}));D.assigned.forEach(s=>{if(!items.some(i=>i.sku===s))items.push(blank(s))});
+  $('req').hidden=!D.countReq;$('req').textContent='PG Lead yêu cầu kiểm kho. Bấm vào đây để nhập số đếm.';
+  const st=$('state');st.hidden=!dr&&!D.mine;st.className='note'+(dr?' warn':'');st.textContent=dr?'Có số vừa sửa nhưng chưa gửi.':!D.mine?'':D.locked?'Báo cáo hôm qua đã gửi. Cần sửa thì báo PG Lead.':'Đã gửi lúc '+D.mine.at.slice(11,16)+'. Trong hôm nay bạn sửa số rồi bấm Cập nhật lúc nào cũng được.';
+  draw();btn()}
+function btn(){const b=$('send');b.disabled=!!D.locked;b.textContent=D.locked?'Đã khoá':D.mine?'Cập nhật số bán':'Gửi báo cáo'}
+function blank(s){return{sku:s,sold:''}}
+function draw(){
+  const nm=Object.fromEntries(D.skus.map(s=>[s[0],s]));
+  $('items').innerHTML=(items.length?'':'<div class="card">Cửa hàng này chưa được phân SKU. Thêm SKU ở ô bên dưới.</div>')+items.map((i,n)=>{const s=nm[i.sku]||[i.sku,i.sku,''];
+  const f=(k,l,c='')=>`<label class="${c}">${l}<input inputmode="numeric" pattern="[0-9]*" maxlength="5" data-n="${n}" data-k="${k}" value="${esc(i[k]??'')}"></label>`;
+  return `<section class="card sku"><h3>${esc(s[1])}</h3><div class="code">${esc(s[2])} · ${esc(i.sku)}${D.assigned.includes(i.sku)?'':` · <a href="#" data-del="${n}">Bỏ SKU này</a>`}</div>
+  <div style="display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:end" class="nums key"><button type="button" data-step="-1" data-n="${n}" aria-label="Bớt 1">−</button>${f('sold','Tổng bán hôm nay','key')}<button type="button" data-step="1" data-n="${n}" aria-label="Thêm 1">+</button></div>
+  <div id="n${n}"></div></section>`}).join('');
+  items.forEach((_,n)=>calc(n));sum()}
+const price=k=>{const s=D.skus.find(x=>x[0]===k);return s?s[3]:null};
+function calc(n){const i=items[n],q=(D.mtdSku[i.sku]||0)+val(i.sold),p=price(i.sku);
+  $('n'+n).innerHTML=`<div class="code" style="margin:8px 0 0">Luỹ kế tháng: <b>${fm(q)}</b> sản phẩm${p==null?' · <span style="color:var(--warn)">Chưa có giá, chưa tính doanh thu</span>':` · Giá ${fm(p)} đ`}</div>`}
+const tr=n=>Math.abs(n)>=1e6?(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr':fm(n)+' đ',rev=()=>items.reduce((a,i)=>a+val(i.sold)*(price(i.sku)||0),0);
+const fm=n=>Math.round(n).toLocaleString('vi-VN');
+function mtd(){const day=$('att').value==='Off'?0:rev(),m=D.mtd+day,t=D.target,[y,mo,dd]=D.date.split('-').map(Number);
+  let h=`<h2>Tháng ${mo}: doanh thu luỹ kế</h2>`;
+  if(!t)h+=`<div class="kpis" style="margin:0"><div><span>Đã đạt</span><b>${tr(m)}</b></div></div><div class="note">Chưa có target tháng. PG Lead sẽ cập nhật.</div>`;
+  else{const gap=t-m,pc=Math.round(m/t*100),left=new Date(Date.UTC(y,mo,0)).getUTCDate()-dd;
+    h+=`<div class="kpis mt" style="margin:0;grid-template-columns:1fr 1fr 1fr"><div><span>Đã đạt</span><b>${tr(m)}</b></div><div><span>Target</span><b>${tr(t)}</b></div><div><span>${gap>0?'Còn thiếu (gap)':'Vượt'}</span><b style="color:var(${gap>0?'--bad':'--main'})">${tr(Math.abs(gap))}</b></div></div>
+    <div style="height:10px;border-radius:5px;background:#e3eae7;margin:10px 0 6px;overflow:hidden"><div style="height:100%;width:${Math.min(pc,100)}%;background:var(--main)"></div></div><div style="font-size:14px">Đạt <b>${pc}%</b>${gap>0&&left>0?`. Còn ${left} ngày sau hôm nay, cần bán khoảng <b>${tr(gap/left)}</b>/ngày`:''}</div>`}
+  const np=D.noPrice+items.reduce((a,i)=>a+(price(i.sku)==null?val(i.sold):0),0);if(np)h+=`<div class="note warn">${fm(np)} sản phẩm chưa có giá nên chưa tính vào doanh thu.</div>`;
+  $('mtd').innerHTML=h}
+function sum(){mtd();const off=$('att').value==='Off';document.querySelectorAll('.work').forEach(e=>e.hidden=off);
+  $('sum').textContent=off?'Báo nghỉ':`Hôm nay bán ${fm(items.reduce((a,i)=>a+val(i.sold),0))} sản phẩm · ${tr(rev())}`}
+const pack=()=>({att:$('att').value,tin:$('tin').value,tout:$('tout').value,...Object.fromEntries(TXT.map(t=>[t,$(t).value])),items});
+const save=()=>LS.set(dk(),pack());
+$('form').addEventListener('input',e=>{const t=e.target;if(['find','date','store'].includes(t.id))return;
+  if(t.dataset.k){t.value=t.value.replace(/\D/g,'');items[t.dataset.n][t.dataset.k]=t.value;calc(t.dataset.n)}sum();save()});
+$('find').oninput=()=>{const w=$('find').value.toLowerCase().split(/\s+/).filter(Boolean);
+  $('found').innerHTML=!w.length?'':D.skus.filter(s=>!items.some(i=>i.sku===s[0])&&w.every(x=>(s[0]+' '+s[1]+' '+s[2]).toLowerCase().includes(x))).slice(0,8).map(s=>`<button type="button" data-add="${esc(s[0])}" style="width:100%;text-align:left;margin-top:6px;font-weight:500">${esc(s[1])}</button>`).join('')||'<div class="note">Không tìm thấy SKU.</div>'};
+document.addEventListener('click',e=>{const a=e.target.dataset;if(a.add){items.push(blank(a.add));$('find').value='';$('found').innerHTML='';draw();save()}
+  if(a.step){const i=items[a.n];i.sold=String(Math.max(0,val(i.sold)+ +a.step));document.querySelector(`[data-n="${a.n}"][data-k="sold"]`).value=i.sold;calc(a.n);sum();save()}
+  if(a.del){e.preventDefault();items.splice(a.del,1);draw();save()}});
+const go=(d,s)=>load(d,s).catch(x=>{err(x.message);if(D){$('date').value=D.date;$('store').value=D.store}});
+$('date').onchange=$('store').onchange=()=>go($('date').value,$('store').value);
+$('login').onsubmit=async e=>{e.preventDefault();cred={id:$('id').value.trim().toUpperCase(),pin:$('pin').value.trim()};const b=e.submitter||e.target.querySelector('button');b.disabled=true;await go();b.disabled=false};
+$('logout').onclick=()=>{LS.del('pg_cred');location.reload()};
+$('form').onsubmit=async e=>{e.preventDefault();err('');const p=pack();
+  if(p.att!=='Off'){if(!items.length)return err('Thêm ít nhất một SKU.');
+    if(!items.some(i=>i.sold!=='')&&!confirm('Chưa nhập số bán. Hôm nay không bán được sản phẩm nào?'))return;
+  }
+  const b=$('send');b.disabled=true;b.textContent='Đang gửi…';
+  try{const r=await api({action:'submit',...cred,date:D.date,store:D.store,...p});LS.del(dk());await load(D.date,D.store);
+    const s=$('state');s.hidden=false;s.className='note';s.textContent='Đã gửi lúc '+r.at.slice(11,16)+'. Trong hôm nay bạn vẫn sửa được.';scrollTo(0,0)}
+  catch(x){err(x.message)}btn()};
+const u=new URLSearchParams(location.search).get('pg');if(u)$('id').value=u;
+if(cred&&(!u||u.toUpperCase()===cred.id))go();
+</script></body></html>
