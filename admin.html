@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>PG Lead: báo cáo sell out</title><link rel="stylesheet" href="app.css"></head><body>
+<header><h1>PG Lead: sell out và tồn kho</h1><p id="who">Nhập mã admin để xem</p></header>
+<main class="wide"><div class="err" id="err" role="alert" hidden></div>
+<form class="card" id="login"><label>Mã admin<input id="key" type="password" autocomplete="current-password" required></label><br><button class="pri">Xem báo cáo</button></form>
+<div id="app" hidden>
+<section class="card tools"><label>Từ ngày<input type="date" id="from"></label><label>Đến ngày<input type="date" id="to"></label>
+<label>Chuỗi<select id="chain"></select></label><button id="bT">Hôm nay</button><button id="bY">Hôm qua</button><button id="bM">Từ đầu tháng</button></section>
+<div class="kpis" id="kpi"></div>
+<section class="card tools"><button id="copy">Chép báo cáo gửi Zalo</button><button id="csv">Tải CSV</button><a id="sheet" target="_blank" rel="noopener"><button type="button">Mở Google Sheet</button></a><button id="logout">Đăng xuất</button></section>
+<div class="two"><section class="card"><h2>PG chưa báo cáo</h2><div id="miss"></div></section><section class="card"><h2>Lệch tồn cần kiểm tra</h2><div class="scroll" id="diff"></div></section></div>
+<section class="card"><h2>Hàng hết hoặc sắp hết</h2><div class="scroll" id="low"></div></section>
+<div class="two"><section class="card"><h2>Theo PG</h2><div class="scroll" id="byPg"></div></section><section class="card"><h2>Theo cửa hàng</h2><div class="scroll" id="bySt"></div></section></div>
+<section class="card"><h2>Theo SKU</h2><div class="scroll" id="bySku"></div></section>
+<section class="card"><h2>Tồn kho mới nhất</h2><div class="scroll" id="stock"></div></section>
+<section class="card"><h2>Ghi nhận từ cửa hàng</h2><div class="scroll" id="notes"></div></section>
+</div></main>
+<script src="config.js"></script><script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=n=>Math.round(n).toLocaleString('vi-VN'),vn=d=>d.split('-').reverse().join('/'),pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+let D,V,key='';try{key=localStorage.getItem('pg_admin')||''}catch(e){}
+async function load(from,to){$('err').hidden=true;try{
+  if(!window.API_URL)throw Error('Chưa cấu hình API_URL trong config.js');
+  const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'admin',key,from,to})}).catch(()=>{throw Error('Không kết nối được. Kiểm tra mạng rồi thử lại.')});
+  const j=await r.json().catch(()=>{throw Error('Máy chủ không phản hồi đúng. Kiểm tra lại link Web app.')});if(!j.ok)throw Error(j.error);D=j;
+  try{localStorage.setItem('pg_admin',key)}catch(e){}
+  $('login').hidden=true;$('app').hidden=false;$('from').value=D.from;$('to').value=D.to;
+  if(/^https:\/\/docs\.google\.com\//.test(D.sheetUrl))$('sheet').href=D.sheetUrl;const c=$('chain').value;$('chain').innerHTML='<option value="">Tất cả</option>'+[...new Set(D.rows.map(r=>r.chain))].filter(Boolean).sort().map(x=>`<option>${esc(x)}</option>`).join('');
+  $('chain').value=[...$('chain').options].some(o=>o.value===c)?c:'';draw()}catch(e){$('err').hidden=false;$('err').textContent=e.message}}
+function tbl(h,rows,empty){return rows.length?`<table><thead><tr>${h.map(x=>`<th class="${x[1]||''}">${x[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${h[i][1]||''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<div class="note">${empty}</div>`}
+function group(rows,k){const m={};rows.forEach(r=>{const g=m[r[k]]=m[r[k]]||{k:r[k],r,sold:0,gross:0,target:0};g.sold+=+r.sold||0;g.gross+=+r.gross||0;g.target+=+r.target||0});return Object.values(m).sort((a,b)=>b.sold-a.sold)}
+const one=()=>D.from===D.to;
+function draw(){const ch=$('chain').value,all=D.rows.filter(r=>!ch||r.chain===ch),R=all.filter(r=>r.sku),sum=k=>R.reduce((a,r)=>a+(+r[k]||0),0);
+  const got=new Set(D.rows.filter(r=>r.d===D.to).map(r=>r.id)),miss=D.pgs.filter(p=>!got.has(p.id)),off=D.rows.filter(r=>r.d===D.to&&r.att==='Off');
+  const sts=new Set(R.map(r=>r.store)),stock=D.stock.filter(s=>!ch||sts.has(s.store));
+  const low=stock.filter(s=>s.qty===0||(s.min!=null&&s.qty<=s.min)||(s.cover!=null&&s.cover<3)).sort((a,b)=>a.qty-b.qty||(a.cover??99)-(b.cover??99));
+  const seen={};R.forEach(r=>{if(r.check!=='Complete')seen[r.d+r.store+r.sku]=r});const diff=Object.values(seen);
+  V={R,miss,off,low,diff,sold:sum('sold'),gross:sum('gross'),target:sum('target'),priced:R.some(r=>r.price!==''),oos:stock.filter(s=>s.qty===0).length};
+  $('who').textContent=one()?'Ngày '+vn(D.to):vn(D.from)+' đến '+vn(D.to);
+  $('kpi').innerHTML=[['Bán ra (sản phẩm)',nf(V.sold)],['Doanh số (đ)',V.priced?nf(V.gross):'Chưa có giá'],['Đạt chỉ tiêu',V.target?pc(V.sold,V.target):'Chưa có target'],['PG đã báo '+vn(D.to).slice(0,5),got.size+'/'+D.pgs.length],['SKU hết hàng',V.oos],['Lệch tồn',diff.length]].map(x=>`<div class="card"><span>${x[0]}</span><b ${/^Chưa/.test(x[1])?'style="font-size:16px"':''}>${x[1]}</b></div>`).join('');
+  $('miss').innerHTML=(miss.length?tbl([['PG'],['Cửa hàng']],miss.map(p=>[esc(p.name),esc(p.store)])):'<div class="note">Tất cả PG đã báo cáo.</div>')+(off.length?'<div class="note">Báo nghỉ: '+off.map(r=>esc(r.pg)).join(', ')+'</div>':'');
+  $('diff').innerHTML=tbl([['Ngày'],['Cửa hàng / SKU'],['Lệch','n']],diff.map(r=>[vn(r.d).slice(0,5),esc(r.store)+'<br>'+esc(r.name),r.check==='Check Qty'?`<span class="tag bad">${r.diff>0?'+':''}${esc(r.diff)}</span>`:'<span class="tag warn">Tồn đầu</span>']),'Tồn kho khớp.');
+  const sk=l=>l.map(s=>[esc(s.store),esc(s.name),s.qty===0?'<span class="tag bad">Hết</span>':nf(s.qty),s.avg.toLocaleString('vi-VN',{maximumFractionDigits:1}),s.cover==null?'–':s.cover.toLocaleString('vi-VN',{maximumFractionDigits:1}),vn(s.date).slice(0,5)]),sh=[['Cửa hàng'],['SKU'],['Tồn','n'],['Bán TB/ngày','n'],['Đủ bán (ngày)','n'],['Đếm ngày','n']];
+  $('low').innerHTML=tbl(sh,sk(low),'Không có SKU nào hết hoặc dưới 3 ngày bán.');$('stock').innerHTML=tbl(sh,sk([...stock].sort((a,b)=>a.store.localeCompare(b.store)||a.name.localeCompare(b.name))),'Chưa có dữ liệu tồn.');
+  const g=(k,l,f)=>tbl([[l],['Bán ra','n'],['Target','n'],['Đạt','n']],group(R,k).map(x=>[f(x.r),nf(x.sold),x.target?nf(x.target):'–',pc(x.sold,x.target)]),'Chưa có dữ liệu.');
+  $('byPg').innerHTML=g('id','PG',r=>esc(r.pg));$('bySt').innerHTML=g('store','Cửa hàng',r=>esc(r.store));$('bySku').innerHTML=g('sku','SKU',r=>esc(r.name));
+  const ns={};all.forEach(r=>{if(r.promo||r.comp||r.feedback||r.issue||r.photo)ns[r.d+r.id+r.store]=r});
+  $('notes').innerHTML=tbl([['Ngày'],['PG / cửa hàng'],['Nội dung']],Object.values(ns).map(r=>[vn(r.d).slice(0,5),esc(r.pg)+'<br>'+esc(r.store),[['Cần hỗ trợ',r.issue],['Đối thủ',r.comp],['Khách hàng',r.feedback],['Khuyến mãi',r.promo]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join('<br>')+(/^https:\/\//.test(r.photo)?`<br><a href="${esc(r.photo)}" target="_blank" rel="noopener">Xem ảnh</a>`:'')]),'Chưa có ghi nhận.')}
+function report(){const L=[`BÁO CÁO SELL OUT ${one()?vn(D.to):vn(D.from)+' - '+vn(D.to)}${$('chain').value?' - '+$('chain').value:''}`,`Bán ra: ${nf(V.sold)}${V.target?` / target ${nf(V.target)} (${pc(V.sold,V.target)})`:''}`];
+  if(V.priced)L.push(`Doanh số: ${nf(V.gross)} đ`);L.push('','Theo cửa hàng:',...group(V.R,'store').map(g=>`- ${g.k}: ${nf(g.sold)}`));
+  L.push('',`Hết / sắp hết hàng (${V.low.length}):`,...V.low.map(s=>`- ${s.store}: ${s.name}, tồn ${s.qty}`));
+  if(V.diff.length)L.push('',`Lệch tồn (${V.diff.length}):`,...V.diff.map(r=>`- ${r.store}: ${r.name}${r.check==='Check Qty'?', lệch '+(r.diff>0?'+':'')+r.diff:', tồn đầu khác tồn cuối lần trước'}`));
+  L.push('',V.miss.length?`Chưa báo cáo (${V.miss.length}): ${V.miss.map(p=>p.name).join(', ')}`:'Tất cả PG đã báo cáo.');return L.join('\n')}
+$('copy').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);$('copy').textContent='Đã chép';setTimeout(()=>$('copy').textContent='Chép báo cáo gửi Zalo',1800)}catch(e){prompt('Chép nội dung:',t)}};
+$('csv').onclick=()=>{const k=['d','id','pg','chain','store','sku','name','brand','open','recv','sold','ret','close','diff','price','gross','target','att','tin','tout','promo','comp','feedback','issue','photo','check','at'],q=(v,c)=>{v=String(v??'');if(c==='sku'&&/^\d{12,}$/.test(v))return `"=""${v}"""`;return '"'+v.replace(/"/g,'""')+'"'};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[k.join(','),...D.rows.filter(r=>!$('chain').value||r.chain===$('chain').value).map(r=>k.map(c=>q(r[c],c)).join(','))].join('\r\n')],{type:'text/csv'}));a.download=`sell-out_${D.from}_${D.to}.csv`;a.click()};
+$('from').onchange=$('to').onchange=()=>{if($('from').value&&$('to').value)load($('from').value,$('to').value)};$('chain').onchange=draw;
+$('bT').onclick=()=>load(D.today,D.today);$('bY').onclick=()=>{const y=new Date(D.today+'T12:00:00Z');y.setUTCDate(y.getUTCDate()-1);const s=y.toISOString().slice(0,10);load(s,s)};$('bM').onclick=()=>load(D.today.slice(0,8)+'01',D.today);
+$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();load()};$('logout').onclick=()=>{try{localStorage.removeItem('pg_admin')}catch(e){}location.reload()};
+if(key)load();
+</script></body></html>
