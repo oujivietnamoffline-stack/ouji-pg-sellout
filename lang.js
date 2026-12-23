@@ -8,7 +8,7 @@ const ERR = [
   [/^Chưa cấu hình API_URL/, 'API_URL is missing in config.js'], [/^Mã hoặc PIN không đúng/, 'Wrong admin code'],
   [/^Sai quá nhiều lần/, 'Too many wrong attempts. Try again in 10 minutes.'], [/^Yêu cầu không hợp lệ/, 'Unknown request. Apps Script is running an old version: deploy a New version.'],
   [/^Thiếu tab (.*)/, 'Missing sheet tab: $1. Run setup in Apps Script.'], [/^SKU không có trong Master Data: (.*)/, 'SKU not in Master Data: $1'],
-  [/^Giá không hợp lệ: (.*)/, 'Invalid price: $1'], [/^Khoảng ngày không hợp lệ/, 'Invalid date range'], [/^Không có (account|cửa hàng) này/, 'Account or store not found'], [/^Không tìm thấy dòng giá/, 'Price entry not found'], [/^Ngày không hợp lệ/, 'Invalid date'], [/^Ngày kết thúc/, 'End date must be after the start date']
+  [/^Giá không hợp lệ: (.*)/, 'Invalid price: $1'], [/^Khoảng ngày không hợp lệ/, 'Invalid date range'], [/^Không có (account|cửa hàng) này/, 'Account or store not found'], [/^Chưa nhập số nào/, 'No quantities entered'], [/^Số không hợp lệ: (.*)/, 'Invalid number: $1'], [/^Không tìm thấy dòng này/, 'Entry not found. Reload the page and try again.'], [/^Không tìm thấy dòng giá/, 'Price entry not found'], [/^Ngày không hợp lệ/, 'Invalid date'], [/^Ngày kết thúc/, 'End date must be after the start date']
 ];
 const E = m => { for (const [r, en] of ERR) if (r.test(m)) return P(m, m.replace(r, en).slice(0, 300), '\n'); return m; };
 const OLD = () => P('Apps Script đang chạy code cũ. Vào Triển khai > Quản lý các bản triển khai > bút chì > Phiên bản mới > Triển khai.', 'Apps Script is running old code. Go to Deploy > Manage deployments > pencil > New version > Deploy.', '\n');

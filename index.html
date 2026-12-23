@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG nhập sell out</title><link rel="stylesheet" href="app.css?v=3"></head><body>
+<title>PG nhập sell out</title><link rel="stylesheet" href="app.css?v=6"></head><body>
 <header><h1>Báo cáo sell out hằng ngày</h1><p id="who">Đăng nhập để bắt đầu</p></header>
 <main>
 <div class="err" id="err" role="alert" hidden></div>
@@ -60,7 +60,8 @@ function draw(){
   items.forEach((_,n)=>calc(n));sum()}
 const price=k=>{const s=D.skus.find(x=>x[0]===k);return s?s[3]:null};
 function calc(n){const i=items[n],q=(D.mtdSku[i.sku]||0)+val(i.sold),p=price(i.sku);
-  $('n'+n).innerHTML=`<div class="code" style="margin:8px 0 0">Luỹ kế tháng: <b>${fm(q)}</b> sản phẩm${p==null?' · <span style="color:var(--warn)">Chưa có giá, chưa tính doanh thu</span>':` · Giá ${fm(p)} đ`}</div>`}
+  $('n'+n).innerHTML=`<div class="code" style="margin:8px 0 0">Luỹ kế tháng: <b>${fm(q)}</b> sản phẩm${p==null?' · <span style="color:var(--warn)">Chưa có giá, chưa tính doanh thu</span>':` · Giá ${fm(p)} đ`}${stk(i)}</div>`}
+function stk(i){const b=(D.stock||{})[i.sku];if(b==null)return '';const o=D.mine&&D.mine.items.find(x=>x.sku===i.sku),n=b+val(o?o.sold:0)-val(i.sold);return n<0?' · <span style="color:var(--warn)">Bán nhiều hơn tồn, báo PG Lead</span>':` · Tồn còn: <b>${fm(n)}</b>`}
 const tr=n=>Math.abs(n)>=1e6?(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr':fm(n)+' đ',rev=()=>items.reduce((a,i)=>a+val(i.sold)*(price(i.sku)||0),0);
 const fm=n=>Math.round(n).toLocaleString('vi-VN');
 function mtd(){const day=$('att').value==='Off'?0:rev(),m=D.mtd+day,t=D.target,[y,mo,dd]=D.date.split('-').map(Number);

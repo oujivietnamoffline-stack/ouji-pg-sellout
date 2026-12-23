@@ -36,10 +36,13 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Doanh thu luôn tính theo giá của đúng ngày bán. Sửa hoặc xoá giá quá khứ thì doanh thu tính lại.
 - Nhập nhiều giá một lúc: dán thẳng vào tab Price Log (From, To, Account, SKU Code, SKU Name, Price), rồi mở trang admin để tính lại.
 
-## Kiểm kho (mỗi quý, khi có yêu cầu)
-1. PG Lead vào admin, bấm **Mở đợt kiểm kho**.
-2. Trang nhập hằng ngày của PG hiện link tới `kiemkho.html`. PG đếm và gửi, đếm lại được trong đợt.
-3. Đủ số thì bấm **Đóng đợt**. Số liệu nằm ở tab Stock Count.
+## Kho và PO (`kho.html`, chỉ PG Lead)
+- Tồn hiện tại = tồn đầu kỳ hoặc lần PG đếm gần nhất + hàng nhập - số bán. Số bán PG báo hoặc sửa thì tồn đổi theo.
+- Tồn đầu kỳ tính vào đầu ngày. PG đếm: số bán đã báo trước lúc đếm không bị trừ lại.
+- Hàng nhập (sell in) phải ghi thì tồn mới đúng. Lưu ở tab Sell In; tồn đầu kỳ và số đếm ở tab Stock Count.
+- Đề xuất PO = bán trung bình mỗi ngày (tối đa 30 ngày gần nhất) x số ngày cần đủ bán - tồn hiện tại.
+- Mở đợt kiểm kho thì PG mới thấy `kiemkho.html`. Đóng đợt để khoá.
+- Target cửa hàng = tổng target các PG của cửa hàng đó.
 
 ## Vận hành
 - PG nghỉ việc: cột Active ghi `No`. Quên PIN: xoá ô PIN rồi chạy lại `setup`, hoặc gõ PIN mới.
