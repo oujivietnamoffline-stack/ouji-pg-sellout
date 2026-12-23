@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG nhập sell out</title><link rel="stylesheet" href="app.css?v=9"></head><body>
+<title>PG nhập sell out</title><link rel="stylesheet" href="app.css?v=16"></head><body>
 <header><h1>Báo cáo sell out hằng ngày</h1><p id="who">Đăng nhập để bắt đầu</p></header>
 <main>
 <div class="err" id="err" role="alert" hidden></div>
@@ -23,8 +23,9 @@
 <label>Phản hồi khách hàng<textarea id="feedback" rows="1"></textarea></label><label>Vấn đề cần hỗ trợ<textarea id="issue" rows="1"></textarea></label>
 <label>Link ảnh<input id="photo" type="url"></label></div></details>
 <button type="button" id="logout">Đăng xuất</button>
-<div class="bar"><div><p id="sum"></p><button class="pri" id="send">Gửi báo cáo</button></div></div>
+<div class="bar"><div><p id="sum"></p><button class="pri" id="send">Tạm tính và gửi</button></div></div>
 </form></main>
+<dialog id="cf" aria-labelledby="cft"><h2 id="cft"></h2><div id="cfl"></div><div id="cfs"></div><div class="row" style="margin:14px 0 0"><button type="button" id="cfx">Sửa lại</button><button type="button" id="cfo" class="pri" style="min-height:46px;font-size:16px">Xác nhận gửi</button></div></dialog>
 <script src="config.js?v=5"></script>
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -49,9 +50,9 @@ async function load(date,store){
   items=(src.items||[]).map(x=>({...x}));if(!dr)items.forEach(i=>{const p=PR(i.sku),k=p&&(p.gift?'gift':'free');if(p&&i[k]!==''&&i[k]!=null&&+i[k]!==auto(p,val(i.sold)))i.man=String(i[k])});D.assigned.forEach(s=>{if(!items.some(i=>i.sku===s))items.push(blank(s))});
   allOn=false;shown=new Set(items.filter(i=>val(i.sold)>0||!D.assigned.includes(i.sku)).map(i=>i.sku));D.assigned.slice(0,Math.max(D.hot==null?999:D.hot,8)).forEach(s=>shown.add(s));
   $('req').hidden=!D.countReq;$('req').textContent='PG Lead yêu cầu kiểm kho. Bấm vào đây để nhập số đếm.';
-  const st=$('state');st.hidden=!dr&&!D.mine;st.className='note'+(dr?' warn':'');st.textContent=dr?'Có số vừa sửa nhưng chưa gửi.':!D.mine?'':D.locked?'Báo cáo hôm qua đã gửi. Cần sửa thì báo PG Lead.':'Đã gửi lúc '+D.mine.at.slice(11,16)+'. Trong hôm nay bạn sửa số rồi bấm Cập nhật lúc nào cũng được.';
+  const st=$('state');st.hidden=!dr&&!D.mine;st.className='note'+(dr?' warn':'');st.textContent=dr?'Có số vừa sửa nhưng chưa gửi.':!D.mine?'':D.locked?'Báo cáo hôm qua đã gửi. Cần sửa thì báo PG Lead.':'Đã gửi lúc '+D.mine.at.slice(11,16)+'. Trong hôm nay bạn sửa số rồi bấm cập nhật lúc nào cũng được.';
   draw();btn()}
-function btn(){const b=$('send');b.disabled=!!D.locked;b.textContent=D.locked?'Đã khoá':D.mine?'Cập nhật số bán':'Gửi báo cáo'}
+function btn(){const b=$('send');b.disabled=!!D.locked;b.textContent=D.locked?'Đã khoá':D.mine?'Tạm tính và cập nhật':'Tạm tính và gửi'}
 function blank(s){return{sku:s,sold:''}}
 const PR=k=>(D.promo||{})[k],auto=(p,n)=>p.gift?Math.floor(n/p.buy)*p.get:Math.floor(n/(p.buy+p.get))*p.get+Math.max(0,n%(p.buy+p.get)-p.buy);
 const gv=i=>{const p=PR(i.sku);return !p?0:i.man!=null&&i.man!==''?Number(i.man):auto(p,val(i.sold))},paid=i=>{const p=PR(i.sku);return val(i.sold)-(p&&!p.gift?gv(i):0)};
@@ -98,14 +99,20 @@ const go=(d,s)=>load(d,s).catch(x=>{err(x.message);if(D){$('date').value=D.date;
 $('date').onchange=$('store').onchange=()=>go($('date').value,$('store').value);
 $('login').onsubmit=async e=>{e.preventDefault();cred={id:$('id').value.trim().toUpperCase(),pin:$('pin').value.trim()};const b=e.submitter||e.target.querySelector('button');b.disabled=true;await go();b.disabled=false};
 $('logout').onclick=()=>{LS.del('pg_cred');location.reload()};
+function review(p){const nm=Object.fromEntries(D.skus.map(s=>[s[0],s[1]])),l=p.att==='Off'?[]:items.filter(i=>val(i.sold)>0),vd=D.date.split('-').reverse().slice(0,2).join('/'),no=l.filter(i=>price(i.sku)==null).length,gifts=l.reduce((a,i)=>a+(PR(i.sku)?gv(i):0),0),pay=l.reduce((a,i)=>a+paid(i),0),m=rev(),k=D.pace;
+  $('cft').textContent=p.att==='Off'?`Báo nghỉ ngày ${vd}`:`Tạm tính ngày ${vd}`;
+  $('cfl').innerHTML=p.att==='Off'?'<div class="note">Bạn báo hôm nay nghỉ, không có số bán.</div>':!l.length?'<div class="note warn">Chưa nhập số bán. Hôm nay không bán được sản phẩm nào?</div>':l.map(i=>{const q=PR(i.sku),g=q?gv(i):0,pr=price(i.sku);return `<div class="cr"><div><b>${esc(nm[i.sku]||i.sku)}</b><span>${fm(paid(i))} × ${pr==null?'chưa có giá':fm(pr)+' đ'}${g?` · tặng ${fm(g)}${q.gift?' '+esc(q.giftName):''}`:''}</span></div><strong>${pr==null?'–':fm(paid(i)*pr)+' đ'}</strong></div>`}).join('');
+  $('cfs').innerHTML=!l.length?'':`<div class="ct"><span>Đã bán</span><b>${fm(pay)} sản phẩm${gifts?` + ${fm(gifts)} tặng`:''}</b></div><div class="ct big"><span>Thành tiền</span><b>${fm(m)} đ</b></div>${no?`<div class="note warn">${no} SKU chưa có giá nên chưa tính tiền. Vẫn gửi được, báo PG Lead bổ sung giá.</div>`:''}${k&&k.min>0?`<div class="note">${m>=k.min?'Đạt mức tối thiểu trong ngày.':`Còn thiếu ${tr(k.min-m)} so với mức tối thiểu trong ngày.`}</div>`:''}`;
+  $('cfo').textContent=D.mine?'Xác nhận cập nhật':'Xác nhận gửi';
+  return new Promise(r=>{const d=$('cf'),end=v=>{d.onclose=null;if(d.open)d.close();r(v)};$('cfx').onclick=()=>end(false);$('cfo').onclick=()=>end(true);d.onclose=()=>end(false);d.showModal();$('cfl').scrollTop=0;$('cfo').focus()})}
 $('form').onsubmit=async e=>{e.preventDefault();err('');const p=pack();
   if(p.att!=='Off'){
     const bad=items.find(i=>PR(i.sku)&&!PR(i.sku).gift&&gv(i)>val(i.sold));if(bad)return err('Hàng tặng nhiều hơn tổng scan: '+bad.sku);
-    if(!items.some(i=>i.sold!=='')&&!confirm('Chưa nhập số bán. Hôm nay không bán được sản phẩm nào?'))return;
   }
+  if(!await review(p))return;
   const b=$('send');b.disabled=true;b.textContent='Đang gửi…';
   try{const r=await api({action:'submit',...cred,date:D.date,store:D.store,...p});LS.del(dk());await load(D.date,D.store);
-    const s=$('state');s.hidden=false;s.className='note';s.textContent='Đã gửi lúc '+r.at.slice(11,16)+'. Trong hôm nay bạn vẫn sửa được.';scrollTo(0,0)}
+    const s=$('state');s.hidden=false;s.className='note';s.textContent=(p.att==='Off'?'Đã báo nghỉ lúc ':'Đã gửi lúc ')+r.at.slice(11,16)+(p.att==='Off'?'.':`: ${fm(items.reduce((a,i)=>a+paid(i),0))} sản phẩm, ${fm(rev())} đ.`)+' Trong hôm nay bạn vẫn sửa được.';scrollTo(0,0)}
   catch(x){err(x.message)}btn()};
 const u=new URLSearchParams(location.search).get('pg');if(u)$('id').value=u;
 if(cred&&(!u||u.toUpperCase()===cred.id))go();
