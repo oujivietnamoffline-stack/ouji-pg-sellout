@@ -26,7 +26,8 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 
 ## Sell out và target
 - PG nhập tổng số bán trong ngày của từng SKU, sửa được không giới hạn trong ngày. Hôm qua chỉ nhập bù được nếu chưa gửi.
-- Target doanh thu tháng: tab PG Accounts, cột F, sửa mỗi đầu tháng.
+- Target tháng, loại PG (FT/PT), ngày công: trang `target.html`, lưu theo từng tháng ở tab Monthly Target.
+- Tối thiểu mỗi ngày = (target - MTD đến hết hôm qua) / số ngày công còn lại, tính cả hôm nay.
 
 ## Giá theo account và ngày (chỉ PG Lead)
 - Mở `gia.html` (nút Đổi giá ở trang admin), nhập mã admin. PG chỉ xem được giá.
@@ -43,6 +44,11 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Đề xuất PO = bán trung bình mỗi ngày (tối đa 30 ngày gần nhất) x số ngày cần đủ bán - tồn hiện tại.
 - Mở đợt kiểm kho thì PG mới thấy `kiemkho.html`. Đóng đợt để khoá.
 - Target cửa hàng = tổng target các PG của cửa hàng đó.
+
+## Giá full, khuyến mãi, PO
+- Giá full trước khuyến mãi: tab Assignment, cột Unit Price. Giá ở Price Log (trang Đổi giá) được ưu tiên trong thời gian áp dụng.
+- Mua X tặng Y: trang Đổi giá. Tặng cùng SKU: PG nhập tổng scan và số hàng tặng. Tặng SKU khác: PG nhập số khách trả tiền và số hàng tặng kèm. Doanh thu chỉ tính hàng khách trả tiền, tồn trừ cả hàng tặng.
+- PO sell in: tạo ở trang Kho và PO, bấm Đã giao thì mới cộng vào kho. Lưu ở tab Sell In PO.
 
 ## Vận hành
 - PG nghỉ việc: cột Active ghi `No`. Quên PIN: xoá ô PIN rồi chạy lại `setup`, hoặc gõ PIN mới.

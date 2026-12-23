@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG nhập sell out</title><link rel="stylesheet" href="app.css?v=6"></head><body>
+<title>PG nhập sell out</title><link rel="stylesheet" href="app.css?v=7"></head><body>
 <header><h1>Báo cáo sell out hằng ngày</h1><p id="who">Đăng nhập để bắt đầu</p></header>
 <main>
 <div class="err" id="err" role="alert" hidden></div>
@@ -44,44 +44,51 @@ async function load(date,store){
   $('store').innerHTML=D.stores.map(s=>`<option value="${esc(s.code)}">${esc(s.name)}</option>`).join('');$('store').value=D.store;
   const dr=D.locked?null:LS.get(dk()),src=dr||D.mine||{};
   $('att').value=src.att||'Working';$('tin').value=src.tin||'';$('tout').value=src.tout||'';TXT.forEach(t=>$(t).value=(src[t]||'').trim());
-  items=(src.items||[]).map(x=>({...x}));D.assigned.forEach(s=>{if(!items.some(i=>i.sku===s))items.push(blank(s))});
+  items=(src.items||[]).map(x=>({...x}));if(!dr)items.forEach(i=>{const p=PR(i.sku),k=p&&(p.gift?'gift':'free');if(p&&i[k]!==''&&i[k]!=null&&+i[k]!==auto(p,val(i.sold)))i.man=String(i[k])});D.assigned.forEach(s=>{if(!items.some(i=>i.sku===s))items.push(blank(s))});
   $('req').hidden=!D.countReq;$('req').textContent='PG Lead yêu cầu kiểm kho. Bấm vào đây để nhập số đếm.';
   const st=$('state');st.hidden=!dr&&!D.mine;st.className='note'+(dr?' warn':'');st.textContent=dr?'Có số vừa sửa nhưng chưa gửi.':!D.mine?'':D.locked?'Báo cáo hôm qua đã gửi. Cần sửa thì báo PG Lead.':'Đã gửi lúc '+D.mine.at.slice(11,16)+'. Trong hôm nay bạn sửa số rồi bấm Cập nhật lúc nào cũng được.';
   draw();btn()}
 function btn(){const b=$('send');b.disabled=!!D.locked;b.textContent=D.locked?'Đã khoá':D.mine?'Cập nhật số bán':'Gửi báo cáo'}
 function blank(s){return{sku:s,sold:''}}
+const PR=k=>(D.promo||{})[k],auto=(p,n)=>p.gift?Math.floor(n/p.buy)*p.get:Math.floor(n/(p.buy+p.get))*p.get+Math.max(0,n%(p.buy+p.get)-p.buy);
+const gv=i=>{const p=PR(i.sku);return !p?0:i.man!=null&&i.man!==''?Number(i.man):auto(p,val(i.sold))},paid=i=>{const p=PR(i.sku);return val(i.sold)-(p&&!p.gift?gv(i):0)};
 function draw(){
   const nm=Object.fromEntries(D.skus.map(s=>[s[0],s]));
   $('items').innerHTML=(items.length?'':'<div class="card">Cửa hàng này chưa được phân SKU. Thêm SKU ở ô bên dưới.</div>')+items.map((i,n)=>{const s=nm[i.sku]||[i.sku,i.sku,''];
   const f=(k,l,c='')=>`<label class="${c}">${l}<input inputmode="numeric" pattern="[0-9]*" maxlength="5" data-n="${n}" data-k="${k}" value="${esc(i[k]??'')}"></label>`;
   return `<section class="card sku"><h3>${esc(s[1])}</h3><div class="code">${esc(s[2])} · ${esc(i.sku)}${D.assigned.includes(i.sku)?'':` · <a href="#" data-del="${n}">Bỏ SKU này</a>`}</div>
-  <div style="display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:end" class="nums key"><button type="button" data-step="-1" data-n="${n}" aria-label="Bớt 1">−</button>${f('sold','Tổng bán hôm nay','key')}<button type="button" data-step="1" data-n="${n}" aria-label="Thêm 1">+</button></div>
+  <div style="display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:end" class="nums key"><button type="button" data-step="-1" data-n="${n}" aria-label="Bớt 1">−</button>${f('sold',PR(i.sku)?PR(i.sku).gift?'Số khách trả tiền hôm nay':'Tổng scan hôm nay (gồm tặng)':'Tổng bán hôm nay','key')}<button type="button" data-step="1" data-n="${n}" aria-label="Thêm 1">+</button></div>
+  ${PR(i.sku)?(p=>`<div class="note warn" style="display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center"><div><b>Mua ${p.buy} tặng ${p.get}</b>${p.to?' đến '+p.to.split('-').reverse().slice(0,2).join('/'):''}<br>${p.gift?'Số hàng tặng kèm: '+esc(p.giftName):'Trong đó hàng tặng'}</div><input class="gf" inputmode="numeric" maxlength="5" data-g="${n}" value="${gv(i)}" aria-label="Số hàng tặng" style="text-align:center;margin:0"></div>`)(PR(i.sku)):''}
   <div id="n${n}"></div></section>`}).join('');
   items.forEach((_,n)=>calc(n));sum()}
 const price=k=>{const s=D.skus.find(x=>x[0]===k);return s?s[3]:null};
-function calc(n){const i=items[n],q=(D.mtdSku[i.sku]||0)+val(i.sold),p=price(i.sku);
-  $('n'+n).innerHTML=`<div class="code" style="margin:8px 0 0">Luỹ kế tháng: <b>${fm(q)}</b> sản phẩm${p==null?' · <span style="color:var(--warn)">Chưa có giá, chưa tính doanh thu</span>':` · Giá ${fm(p)} đ`}${stk(i)}</div>`}
-function stk(i){const b=(D.stock||{})[i.sku];if(b==null)return '';const o=D.mine&&D.mine.items.find(x=>x.sku===i.sku),n=b+val(o?o.sold:0)-val(i.sold);return n<0?' · <span style="color:var(--warn)">Bán nhiều hơn tồn, báo PG Lead</span>':` · Tồn còn: <b>${fm(n)}</b>`}
-const tr=n=>Math.abs(n)>=1e6?(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr':fm(n)+' đ',rev=()=>items.reduce((a,i)=>a+val(i.sold)*(price(i.sku)||0),0);
+function calc(n){const i=items[n],q=(D.mtdSku[i.sku]||0)+paid(i),p=price(i.sku),pr=PR(i.sku),g=document.querySelector(`[data-g="${n}"]`);if(g&&document.activeElement!==g)g.value=gv(i);
+  $('n'+n).innerHTML=`<div class="code" style="margin:8px 0 0">Luỹ kế tháng: <b>${fm(q)}</b> sản phẩm${p==null?' · <span style="color:var(--warn)">Chưa có giá, chưa tính doanh thu</span>':` · Giá ${fm(p)} đ`}${stk(i)}</div>${pr&&!pr.gift&&gv(i)>val(i.sold)?'<div class="note bad">Hàng tặng nhiều hơn tổng scan. Kiểm tra lại.</div>':pr&&val(i.sold)?`<div class="code" style="margin:4px 0 0">Khách trả tiền: <b>${fm(paid(i))}</b>${p==null?'':' = '+fm(paid(i)*p)+' đ'}</div>`:''}`}
+const out=(l,k)=>l.reduce((a,i)=>{const p=PR(i.sku);return a+(i.sku===k?val(i.sold):0)+(p&&p.gift===k?i.gift!=null&&i.gift!==''&&!('man' in i)&&l!==items?Number(i.gift):gv(i):0)},0);
+function stk(i){const b=(D.stock||{})[i.sku];if(b==null)return '';const n=b+(D.mine?out(D.mine.items,i.sku):0)-out(items,i.sku);return n<0?' · <span style="color:var(--warn)">Bán nhiều hơn tồn, báo PG Lead</span>':` · Tồn còn: <b>${fm(n)}</b>`}
+const tr=n=>Math.abs(n)>=1e6?(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr':fm(n)+' đ',rev=()=>items.reduce((a,i)=>a+paid(i)*(price(i.sku)||0),0);
 const fm=n=>Math.round(n).toLocaleString('vi-VN');
+function goal(day,gap){const p=D.pace;if(!p||p.min==null)return '';if(p.min<=0)return '<div class="note" style="margin-top:10px"><b>Đã đạt target tháng.</b></div>';
+  const w=D.date===D.today?'Hôm nay':'Ngày này',l=p.min-day;return `<div class="note${l>0?' warn':''}" style="margin-top:10px"><b>${w} cần bán tối thiểu ${tr(p.min)}</b> để đạt target.<br>${l>0?`Đã bán ${tr(day)}, còn ${tr(l)}.`:`Đã bán ${tr(day)}, đạt mức hôm nay.`} Còn ${p.left} ngày công, tính cả ngày này.</div>`}
 function mtd(){const day=$('att').value==='Off'?0:rev(),m=D.mtd+day,t=D.target,[y,mo,dd]=D.date.split('-').map(Number);
   let h=`<h2>Tháng ${mo}: doanh thu luỹ kế</h2>`;
   if(!t)h+=`<div class="kpis" style="margin:0"><div><span>Đã đạt</span><b>${tr(m)}</b></div></div><div class="note">Chưa có target tháng. PG Lead sẽ cập nhật.</div>`;
-  else{const gap=t-m,pc=Math.round(m/t*100),left=new Date(Date.UTC(y,mo,0)).getUTCDate()-dd;
+  else{const gap=t-m,pc=Math.round(m/t*100);
     h+=`<div class="kpis mt" style="margin:0;grid-template-columns:1fr 1fr 1fr"><div><span>Đã đạt</span><b>${tr(m)}</b></div><div><span>Target</span><b>${tr(t)}</b></div><div><span>${gap>0?'Còn thiếu (gap)':'Vượt'}</span><b style="color:var(${gap>0?'--bad':'--main'})">${tr(Math.abs(gap))}</b></div></div>
-    <div style="height:10px;border-radius:5px;background:#e3eae7;margin:10px 0 6px;overflow:hidden"><div style="height:100%;width:${Math.min(pc,100)}%;background:var(--main)"></div></div><div style="font-size:14px">Đạt <b>${pc}%</b>${gap>0&&left>0?`. Còn ${left} ngày sau hôm nay, cần bán khoảng <b>${tr(gap/left)}</b>/ngày`:''}</div>`}
-  const np=D.noPrice+items.reduce((a,i)=>a+(price(i.sku)==null?val(i.sold):0),0);if(np)h+=`<div class="note warn">${fm(np)} sản phẩm chưa có giá nên chưa tính vào doanh thu.</div>`;
+    <div style="height:10px;border-radius:5px;background:#e3eae7;margin:10px 0 6px;overflow:hidden"><div style="height:100%;width:${Math.min(pc,100)}%;background:var(--main)"></div></div><div style="font-size:14px">Đạt <b>${pc}%</b></div>${goal(day,gap)}`}
+  const np=D.noPrice+items.reduce((a,i)=>a+(price(i.sku)==null?paid(i):0),0);if(np)h+=`<div class="note warn">${fm(np)} sản phẩm chưa có giá nên chưa tính vào doanh thu.</div>`;
   $('mtd').innerHTML=h}
 function sum(){mtd();const off=$('att').value==='Off';document.querySelectorAll('.work').forEach(e=>e.hidden=off);
-  $('sum').textContent=off?'Báo nghỉ':`Hôm nay bán ${fm(items.reduce((a,i)=>a+val(i.sold),0))} sản phẩm · ${tr(rev())}`}
-const pack=()=>({att:$('att').value,tin:$('tin').value,tout:$('tout').value,...Object.fromEntries(TXT.map(t=>[t,$(t).value])),items});
+  $('sum').textContent=off?'Báo nghỉ':`Hôm nay bán ${fm(items.reduce((a,i)=>a+paid(i),0))} sản phẩm · ${tr(rev())}`}
+const pack=()=>({att:$('att').value,tin:$('tin').value,tout:$('tout').value,...Object.fromEntries(TXT.map(t=>[t,$(t).value])),items:items.map(i=>{const p=PR(i.sku),o={...i};delete o.free;delete o.gift;if(p)o[p.gift?'gift':'free']=gv(i);return o})});
 const save=()=>LS.set(dk(),pack());
 $('form').addEventListener('input',e=>{const t=e.target;if(['find','date','store'].includes(t.id))return;
-  if(t.dataset.k){t.value=t.value.replace(/\D/g,'');items[t.dataset.n][t.dataset.k]=t.value;calc(t.dataset.n)}sum();save()});
+  if(t.dataset.g){t.value=t.value.replace(/\D/g,'');items[t.dataset.g].man=t.value;items.forEach((_,n)=>calc(n))}
+  if(t.dataset.k){t.value=t.value.replace(/\D/g,'');items[t.dataset.n][t.dataset.k]=t.value;delete items[t.dataset.n].man;items.forEach((_,n)=>calc(n))}sum();save()});
 $('find').oninput=()=>{const w=$('find').value.toLowerCase().split(/\s+/).filter(Boolean);
   $('found').innerHTML=!w.length?'':D.skus.filter(s=>!items.some(i=>i.sku===s[0])&&w.every(x=>(s[0]+' '+s[1]+' '+s[2]).toLowerCase().includes(x))).slice(0,8).map(s=>`<button type="button" data-add="${esc(s[0])}" style="width:100%;text-align:left;margin-top:6px;font-weight:500">${esc(s[1])}</button>`).join('')||'<div class="note">Không tìm thấy SKU.</div>'};
 document.addEventListener('click',e=>{const a=e.target.dataset;if(a.add){items.push(blank(a.add));$('find').value='';$('found').innerHTML='';draw();save()}
-  if(a.step){const i=items[a.n];i.sold=String(Math.max(0,val(i.sold)+ +a.step));document.querySelector(`[data-n="${a.n}"][data-k="sold"]`).value=i.sold;calc(a.n);sum();save()}
+  if(a.step){const i=items[a.n];i.sold=String(Math.max(0,val(i.sold)+ +a.step));document.querySelector(`[data-n="${a.n}"][data-k="sold"]`).value=i.sold;delete i.man;items.forEach((_,n)=>calc(n));sum();save()}
   if(a.del){e.preventDefault();items.splice(a.del,1);draw();save()}});
 const go=(d,s)=>load(d,s).catch(x=>{err(x.message);if(D){$('date').value=D.date;$('store').value=D.store}});
 $('date').onchange=$('store').onchange=()=>go($('date').value,$('store').value);
@@ -89,6 +96,7 @@ $('login').onsubmit=async e=>{e.preventDefault();cred={id:$('id').value.trim().t
 $('logout').onclick=()=>{LS.del('pg_cred');location.reload()};
 $('form').onsubmit=async e=>{e.preventDefault();err('');const p=pack();
   if(p.att!=='Off'){if(!items.length)return err('Thêm ít nhất một SKU.');
+    const bad=items.find(i=>PR(i.sku)&&!PR(i.sku).gift&&gv(i)>val(i.sold));if(bad)return err('Hàng tặng nhiều hơn tổng scan: '+bad.sku);
     if(!items.some(i=>i.sold!=='')&&!confirm('Chưa nhập số bán. Hôm nay không bán được sản phẩm nào?'))return;
   }
   const b=$('send');b.disabled=true;b.textContent='Đang gửi…';
