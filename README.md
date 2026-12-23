@@ -4,7 +4,7 @@ PG mở link GitHub Pages trên điện thoại > Apps Script kiểm tra PIN và
 
 ## 1. Tạo Google Sheet
 1. Tải `PG_Sell_Out_Google_Sheet.xlsx` lên Google Drive, mở bằng Google Sheets, chọn **File > Save as Google Sheets**. Chỉ dùng bản Google Sheets vừa tạo.
-2. Tab **Assignment**: không cần điền cột vàng. Thêm dòng cho Menas Mall (ST012) và KingFood Mart (ST013).
+2. Tab **Assignment**: không cần điền cột vàng. Thêm dòng cho KingFood Mart (KF001).
 3. Không chia sẻ Sheet này cho PG, vì tab **PG Accounts** chứa PIN.
 
 ## 2. Bật backend
@@ -50,8 +50,12 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Mua X tặng Y: trang Đổi giá. Tặng cùng SKU: PG nhập tổng scan và số hàng tặng. Tặng SKU khác: PG nhập số khách trả tiền và số hàng tặng kèm. Doanh thu chỉ tính hàng khách trả tiền, tồn trừ cả hàng tặng.
 - PO sell in: tạo ở trang Kho và PO, bấm Đã giao thì mới cộng vào kho. Lưu ở tab Sell In PO.
 
+## Mã cửa hàng và giá theo chuỗi
+- Mã cửa hàng lấy theo tab Master Data (ví dụ EM001, CX001, AE001). Đổi mã ở đó rồi chạy `setup`, mọi tab khác tự đổi theo.
+- Tab Chain Price: giá full theo chuỗi. Ô trống điền tay được; ô đã có giá lấy từ Assignment.
+
 ## Vận hành
 - PG nghỉ việc: cột Active ghi `No`. Quên PIN: xoá ô PIN rồi chạy lại `setup`, hoặc gõ PIN mới.
-- PG làm nhiều cửa hàng: cột Store Code ghi `ST003,ST004`.
+- PG làm nhiều cửa hàng: cột Store Code ghi `EM001,EM002`.
 - Lộ mã admin: chạy `resetAdminKey`.
 - Sửa `Code.gs` xong phải vào **Deploy > Manage deployments > Edit > New version**, link giữ nguyên.
