@@ -1,0 +1,25 @@
+// Ngôn ngữ cho trang PG Lead: both = song ngữ, vi = tiếng Việt, en = English
+let LANG = 'both';
+try { LANG = localStorage.getItem('pg_lang') || 'both'; } catch (e) {}
+const T = (vi, en) => LANG === 'vi' ? vi : LANG === 'en' ? en : vi + ' <i class="en">' + en + '</i>';            // dùng trong HTML
+const P = (vi, en, sep) => LANG === 'vi' ? vi : LANG === 'en' ? en : vi + (sep || ' / ') + en;                       // dùng trong chữ thuần
+const LOC = () => LANG === 'en' ? 'en-US' : 'vi-VN', MIL = () => LANG === 'en' ? 'M' : 'tr';
+const ERR = [
+  [/^Chưa cấu hình API_URL/, 'API_URL is missing in config.js'], [/^Mã hoặc PIN không đúng/, 'Wrong admin code'],
+  [/^Sai quá nhiều lần/, 'Too many wrong attempts. Try again in 10 minutes.'], [/^Yêu cầu không hợp lệ/, 'Unknown request. Apps Script is running an old version: deploy a New version.'],
+  [/^Thiếu tab (.*)/, 'Missing sheet tab: $1. Run setup in Apps Script.'], [/^SKU không có trong Master Data: (.*)/, 'SKU not in Master Data: $1'],
+  [/^Giá không hợp lệ: (.*)/, 'Invalid price: $1'], [/^Khoảng ngày không hợp lệ/, 'Invalid date range'], [/^Không có (account|cửa hàng) này/, 'Account or store not found'], [/^Không tìm thấy dòng giá/, 'Price entry not found'], [/^Ngày không hợp lệ/, 'Invalid date'], [/^Ngày kết thúc/, 'End date must be after the start date']
+];
+const E = m => { for (const [r, en] of ERR) if (r.test(m)) return P(m, m.replace(r, en).slice(0, 300), '\n'); return m; };
+const OLD = () => P('Apps Script đang chạy code cũ. Vào Triển khai > Quản lý các bản triển khai > bút chì > Phiên bản mới > Triển khai.', 'Apps Script is running old code. Go to Deploy > Manage deployments > pencil > New version > Deploy.', '\n');
+function applyLang() {
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'vi';
+  document.querySelectorAll('[data-en]').forEach(e => { if (!e.dataset.vi) e.dataset.vi = e.textContent; e.innerHTML = T(e.dataset.vi, e.dataset.en); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+}
+document.addEventListener('click', e => {
+  const l = e.target.dataset.lang; if (!l) return; LANG = l;
+  try { localStorage.setItem('pg_lang', l); } catch (x) {}
+  applyLang(); if (window.onLang) window.onLang();
+});
+applyLang();

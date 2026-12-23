@@ -26,3 +26,7 @@ th{font-size:12px;color:var(--mute);white-space:nowrap}.n{text-align:right;font-
 .two{display:grid;gap:12px}@media(min-width:900px){.two{grid-template-columns:1fr 1fr}}.two .card{margin:0;min-width:0}.two{margin-bottom:12px}
 .mt b{font-size:20px;white-space:nowrap}
 .links{display:flex;gap:16px;font-size:15px}
+i.en{font-style:normal;font-weight:400;opacity:.72;font-size:.88em}
+h1 i.en,h2 i.en,th i.en,.kpis span i.en{display:block}
+#err{white-space:pre-line}
+.lang{display:flex;gap:6px;margin-top:10px}.lang button{min-height:34px;padding:4px 12px;font-size:13px;border-color:rgba(255,255,255,.6);background:transparent;color:#fff}.lang button[aria-pressed=true]{background:#fff;color:var(--main)}
