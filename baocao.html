@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Báo cáo sell out ngày</title><link rel="stylesheet" href="app.css?v=17"><style>
+main{max-width:560px;padding:8px 8px 40px}#rp{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.hd{background:var(--main);color:#fff;padding:7px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hd b{font-size:17px}.hd span{font-size:14px;white-space:nowrap}
+.k{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}.k div{padding:4px 4px 3px;text-align:center}.k div+div{border-left:1px solid var(--line)}.k div>span{display:block;font-size:12px;color:var(--mute)}.k b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#rp table{font-size:13px;table-layout:fixed}#rp th,#rp td{padding:2.5px 4px;vertical-align:middle}#rp th{font-size:11.5px;white-space:normal;line-height:1.2;vertical-align:bottom}#rp td:first-child,#rp th:first-child{padding-left:10px}#rp td:last-child,#rp th:last-child{padding-right:10px}
+#rp .t td{font-weight:700;background:var(--soft)}#rp td.st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rp h2{margin:0;padding:7px 10px 1px;font-size:14px}.p{font-weight:700}.lo{color:var(--bad)}.ok{color:var(--main)}
+.pn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rp td.pv{font-size:12px;color:var(--mute);white-space:nowrap}
+.ft{padding:5px 10px 7px;font-size:12px;line-height:1.35}.ft p{margin:0}
+</style></head><body>
+<main><div class="err" id="err" role="alert" hidden></div>
+<form class="card" id="login"><h2>Báo cáo ngày</h2><label>Mã admin<input id="key" type="password" autocomplete="current-password" required></label><br><button class="pri">Xem báo cáo</button></form>
+<div id="app" hidden><section id="rp"></section>
+<section class="card tools"><label>Ngày báo cáo<input type="date" id="d"></label><label>Xếp SKU theo<select id="by"><option value="q">Số lượng</option><option value="g">Doanh thu</option></select></label><button type="button" id="lg">English</button><a href="admin.html"><button type="button">Về trang admin</button></a></section></div>
+</main><script src="config.js?v=5"></script><script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D,key='',EN=false;try{key=localStorage.getItem('pg_admin')||'';EN=localStorage.getItem('pg_lang')==='en'}catch(e){}
+const T=(v,e)=>EN?e:v,lc=()=>EN?'en-US':'vi-VN',nf=n=>Math.round(n).toLocaleString(lc()),mil=n=>(n/1e6).toLocaleString(lc(),{minimumFractionDigits:1,maximumFractionDigits:1}),pc=(a,b)=>b?Math.round(a/b*100):null;
+const short=s=>s.replace('Co.opXtra','Co.op').replace('Nguyen Van Linh','NV Linh').replace('Phan Huy Ich','PH Ich').replace('Ta Quang Buu','TQ Buu').replace(' Mall',''),sku=s=>s.replace(/\s*[（(][^（()）]*(carton)[^（()）]*[)）]\s*/gi,'').replace(/\((bott?l?e|refill|tub|box|trays?)\)|\brefill\b/gi,'').replace(/Pewangi (Fabric Soft\w+)?|In-wash Scent (Booster( Beads)?|Fabric)|\b[45] ?in ?1\b|Laundry Capsules?|Laundry (Liquid )?Detergent|Anti-bacteria(l)?|Fabric (Dryer Sheets|Spray)|Washing Machine Cleaner|EAU DE/gi,'').replace(/ & [A-Z][a-z]+( [A-Z][a-z]+)?/,'').replace(/10ml\*(\d+)pcs/i,'$1s').replace(/\s+-\s+/g,' ').replace(/\s+-\s+-\s+/g,' - ').replace(/\s+/g,' ').replace(/\s-\s*$/,'').trim();
+async function load(d){$('err').hidden=true;try{if(!window.API_URL)throw Error('Chưa cấu hình API_URL trong config.js');
+  if(!d){const t=new Date(Date.now()+7*36e5-864e5);d=t.toISOString().slice(0,10)}
+  const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'admin',key,from:d,to:d})}).catch(()=>{throw Error('Không kết nối được. Kiểm tra mạng rồi thử lại.')}),j=await r.json();
+  if(!j.ok)throw Error(j.error);if(!j.skuMtd)throw Error('Apps Script đang chạy code cũ. Cập nhật Code_V17 rồi Deploy phiên bản mới.');D=j;try{localStorage.setItem('pg_admin',key)}catch(e){}$('login').hidden=true;$('app').hidden=false;$('d').value=D.to;$('d').max=D.today;draw()}
+  catch(e){$('err').hidden=false;$('err').textContent=e.message}}
+function draw(){const [y,m,d]=D.to.split('-'),n=new Date(Date.UTC(+y,+m,0)).getUTCDate(),pace=Math.round(+d/n*100),S=D.byStore.slice().sort((a,b)=>b.chain===a.chain?b.mtd-a.mtd:D.byStore.filter(x=>x.chain===b.chain).reduce((n,x)=>n+x.mtd,0)-D.byStore.filter(x=>x.chain===a.chain).reduce((n,x)=>n+x.mtd,0)),s=(k,l=S)=>l.reduce((n,x)=>n+(+x[k]||0),0),W=S.filter(x=>x.target),tg=s('target'),mt=s('mtd',W),dm=d+'/'+m;
+  const P=(a,b)=>{const v=pc(a,b);return v==null?'–':`<span class="p ${v>=pace?'ok':'lo'}">${v}%</span>`},w=[32,10,12,16,16,14];
+  const got=new Set(D.rows.map(r=>r.id)),miss=D.pgs.filter(p=>p.exp!==false&&!got.has(p.id)),off=D.pgs.filter(p=>p.exp===false&&!got.has(p.id)&&p.sch),by=$('by').value,top=D.skuMtd.slice().sort((a,b)=>b[by]-a[by]||b.g-a.g).slice(0,10);
+  $('rp').innerHTML=`<div class="hd"><b>${T('Báo cáo sell out','Sell-out report')}</b><span>${T('Ngày','Date')} ${dm}/${y}</span></div>
+  <div class="k"><div><span>${T('Ngày','Day')} ${dm}</span><b>${mil(s('day'))}</b></div><div><span>MTD</span><b>${mil(s('mtd'))}</b></div><div><span>${T('Đạt target','Vs target')}</span><b>${tg?P(mt,tg):'–'}</b></div><div><span>${T('Còn thiếu','Gap')}</span><b>${tg?mil(Math.max(tg-mt,0)):'–'}</b></div></div>
+  <table><colgroup>${w.map(x=>`<col style="width:${x}%">`).join('')}</colgroup><thead><tr><th>${T('Cửa hàng','Store')}</th><th class="n">${T('SL','Units')} ${dm}</th><th class="n">${T('Bán','Sales')} ${dm}</th><th class="n">${T('Bán MTD','MTD sales')}</th><th class="n">Target</th><th class="n">${T('Đạt','Ach.')}</th></tr></thead><tbody>
+  ${S.map(x=>`<tr><td class="st">${esc(short(x.name))}</td><td class="n">${nf(x.dayQ)}</td><td class="n">${mil(x.day)}</td><td class="n">${mil(x.mtd)}</td><td class="n">${x.target?nf(x.target/1e6):'–'}</td><td class="n">${P(x.mtd,x.target)}</td></tr>`).join('')}
+  <tr class="t"><td>${T('Tổng','Total')}</td><td class="n">${nf(s('dayQ'))}</td><td class="n">${mil(s('day'))}</td><td class="n">${mil(s('mtd'))}</td><td class="n">${tg?nf(tg/1e6):'–'}</td><td class="n">${P(mt,tg)}</td></tr></tbody></table>
+  <h2>${T('Top 10 SKU bán chạy MTD','Top 10 SKUs MTD')}</h2><table><colgroup><col style="width:46%"><col style="width:26%"><col style="width:11%"><col style="width:17%"></colgroup><thead><tr><th>${T('Sản phẩm','Product')}</th><th>${T('Loại','Type')}</th><th class="n">${T('SL','Units')}</th><th class="n">${T('Doanh thu','Sales')}</th></tr></thead><tbody>
+  ${top.map((x,i)=>`<tr><td><span class="pn">${i+1}. ${esc(sku(x.name))}</span></td><td class="pv">${esc((x.vi||'').split(' · ')[0].replace(/ (giữ màu|kháng khuẩn|khử mùi|đậm đặc|chống mạt bụi)$/,''))}</td><td class="n">${nf(x.q)}</td><td class="n">${mil(x.g)}</td></tr>`).join('')||`<tr><td colspan="4">${T('Chưa có số bán.','No sales yet.')}</td></tr>`}</tbody></table>
+  <div class="ft"><p>${T('Đơn vị: triệu đồng, SL gồm hàng tặng. Màu đỏ là chậm hơn nhịp tháng','VND million, units include free items. Red is behind the month pace of')} (${pace}%).</p>${miss.length?`<p><b>${T('Chưa nhập số','Not reported')}:</b> ${miss.map(p=>esc(p.name)).join(', ')}</p>`:`<p>${T('Tất cả PG đi làm đã nhập số.','All PGs on shift have reported.')}</p>`}${off.length?`<p><b>${T('Nghỉ theo lịch','Off')}:</b> ${off.map(p=>esc(p.name)).join(', ')}</p>`:''}</div>`;$('lg').textContent=EN?'Tiếng Việt':'English'}
+$('d').onchange=()=>{if($('d').value)load($('d').value)};$('by').onchange=draw;$('lg').onclick=()=>{EN=!EN;draw()};
+$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();load()};if(key)load();
+</script></body></html>
