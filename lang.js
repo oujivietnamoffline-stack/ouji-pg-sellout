@@ -5,6 +5,7 @@ const T = (vi, en) => LANG === 'vi' ? vi : LANG === 'en' ? en : vi + ' <i class=
 const P = (vi, en, sep) => LANG === 'vi' ? vi : LANG === 'en' ? en : vi + (sep || ' / ') + en;                       // dùng trong chữ thuần
 const LOC = () => LANG === 'en' ? 'en-US' : 'vi-VN', MIL = () => LANG === 'en' ? 'M' : 'tr';
 const ERR = [
+  [/^Yêu cầu này đã được xử lý/, 'This request was already handled or replaced by a newer one. Reload the page.'], [/^Yêu cầu bị hỏng/, 'The request data is damaged. Ask the PG to send it again.'], [/^Không tìm thấy PG này/, 'PG not found'],
   [/^Chưa cấu hình API_URL/, 'API_URL is missing in config.js'], [/^Mã hoặc PIN không đúng/, 'Wrong admin code'],
   [/^Sai quá nhiều lần/, 'Too many wrong attempts. Try again in 10 minutes.'], [/^Yêu cầu không hợp lệ/, 'Unknown request. Apps Script is running an old version: deploy a New version.'],
   [/^Thiếu tab (.*)/, 'Missing sheet tab: $1. Run setup in Apps Script.'], [/^SKU không có trong Master Data: (.*)/, 'SKU not in Master Data: $1'],

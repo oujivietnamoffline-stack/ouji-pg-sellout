@@ -25,7 +25,7 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - PG Lead: `https://TEN.github.io/REPO/admin.html`, kèm mã admin.
 
 ## Sell out và target
-- PG nhập tổng số bán trong ngày của từng SKU, sửa được không giới hạn trong ngày. Hôm qua chỉ nhập bù được nếu chưa gửi.
+- PG nhập tổng số bán trong ngày của từng SKU, sửa được không giới hạn trong ngày. Ngày đã qua (tối đa 31 ngày) thì PG ghi lý do và gửi yêu cầu, PG Lead duyệt ở trang admin thì số mới vào báo cáo.
 - Target tháng, loại PG (FT/PT), ngày công: trang `target.html`, lưu theo từng tháng ở tab Monthly Target.
 - Tối thiểu mỗi ngày = (target - MTD đến hết hôm qua) / số ngày công còn lại, tính cả hôm nay.
 
