@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG nhập sell out</title><link rel="stylesheet" href="app.css?v=18"></head><body>
+<title>PG nhập sell out</title><link rel="stylesheet" href="app.css?v=20"></head><body>
 <header><h1>Báo cáo sell out hằng ngày</h1><p id="who">Đăng nhập để bắt đầu</p></header>
 <main>
 <div class="err" id="err" role="alert" hidden></div>
+<div id="ld" class="ld" role="status" hidden><i></i>Đang tải dữ liệu…</div><button type="button" id="rt" class="pri" style="margin-bottom:12px" hidden>Thử lại</button>
 <form class="card" id="login"><h2>Đăng nhập</h2>
 <div class="row"><label>Mã nhân viên<input id="id" autocapitalize="characters" autocomplete="username" placeholder="VNP01" required></label>
 <label>Mã PIN<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label></div>
@@ -57,7 +58,7 @@ async function load(date,store){
 let was='';const past=()=>D.date<D.today,ask=()=>!!D.minDate&&past(),vd=()=>D.date.split('-').reverse().slice(0,2).join('/'),ngay=()=>past()?'ngày '+vd():'hôm nay';
 const EST={Pending:['warn','Chờ duyệt'],Approved:['','Đã duyệt'],Rejected:['bad','Không duyệt']};
 function my(){const l=(D.edits||[]).filter(x=>x.d!==D.date||x.store!==D.store||x.st!=='Pending');$('my').innerHTML=l.map(x=>`<div class="note ${EST[x.st][0]}"><b>${EST[x.st][1]}</b>: ${x.d.split('-').reverse().slice(0,2).join('/')}${D.stores.length>1?' '+esc(x.storeName):''}${x.note?'. PG Lead ghi: '+esc(x.note):''}</div>`).join('')}
-const isW=c=>/^\d/.test(c||''),CA={OFF:'Nghỉ',AL:'Phép',UL:'Nghỉ KL',H:'Lễ'},cn=c=>isW(c)?'Ca '+c:CA[c]||(c?c:'–'),TH=['CN','T2','T3','T4','T5','T6','T7'];
+const isW=c=>/^\d/.test(c||''),CA={OFF:'Nghỉ',AL:'Phép',UL:'Nghỉ KL',SL:'Nghỉ ốm',H:'Lễ'},cn=c=>isW(c)?'Ca '+c:CA[c]||(c?c:'–'),TH=['CN','T2','T3','T4','T5','T6','T7'];
 function ca(){const h=D.hours||{},S=D.sch;$('wk').innerHTML=S?`<div class="wk">${S.week.map(([d,c],i)=>`<div class="${i?'':'on '}${isW(c)?'':'of'}"><span>${TH[new Date(d+'T12:00:00Z').getUTCDay()]} ${+d.slice(8)}</span><b>${c===null?'–':esc(cn(c))}</b></div>`).join('')}</div>`:'';
   const off=S&&!isW(S.code),n=$('sn');n.hidden=!S;n.className='note'+(off?' warn':'');n.textContent=!S?'':off?`Theo lịch, ngày này bạn ${S.code==='AL'?'nghỉ phép':S.code==='H'?'nghỉ lễ':'nghỉ'}, không cần gửi báo cáo. Nếu đi làm đổi ca thì chọn Đi làm.`:`Theo lịch: ca ${S.code}${(h[S.code]||[]).length?', '+h[S.code].map(x=>x.join('–')).join(' hoặc '):''}.`;
   const l=S&&isW(S.code)&&h[S.code]?h[S.code]:Object.keys(h).sort().flatMap(k=>h[k]);$('chips').innerHTML=l.length?'<div class="chips"><span>Bấm để điền nhanh:</span>'+l.map(x=>`<button type="button" data-ca="${x.join(',')}">${x.join('–')}</button>`).join('')+'</div>':'';chip()}
@@ -108,7 +109,7 @@ document.addEventListener('click',e=>{const a=e.target.dataset;if(a.add){let n=i
   if(e.target.id==='more'){allOn=true;draw()}
   if(a.step){const i=items[a.n];i.sold=String(Math.max(0,val(i.sold)+ +a.step));document.querySelector(`[data-n="${a.n}"][data-k="sold"]`).value=i.sold;delete i.man;items.forEach((_,n)=>calc(n));sum();save()}
   if(a.del){e.preventDefault();items.splice(a.del,1);draw();save()}});
-const go=(d,s)=>load(d,s).catch(x=>{err(x.message);if(D){$('date').value=D.date;$('store').value=D.store}});
+const go=async(d,s)=>{$('ld').hidden=false;$('rt').hidden=true;try{await load(d,s)}catch(x){err(x.message);if(D){$('date').value=D.date;$('store').value=D.store}else if(/^Mã hoặc PIN|^Sai quá/.test(x.message)){if(/^Mã/.test(x.message))LS.del('pg_cred');$('login').hidden=false}else if($('login').hidden)$('rt').hidden=false}$('ld').hidden=true};$('rt').onclick=()=>go();
 $('date').onchange=$('store').onchange=()=>{if(!$('date').value)$('date').value=D.date;go($('date').value,$('store').value)};
 $('login').onsubmit=async e=>{e.preventDefault();cred={id:$('id').value.trim().toUpperCase(),pin:$('pin').value.trim()};const b=e.submitter||e.target.querySelector('button');b.disabled=true;await go();b.disabled=false};
 $('logout').onclick=()=>{LS.del('pg_cred');location.reload()};
@@ -132,5 +133,5 @@ $('form').onsubmit=async e=>{e.preventDefault();err('');const p=pack(),A=ask(),w
     const s=$('state');s.hidden=false;s.className='note';s.className=A?'note warn':'note';s.textContent=(p.att==='Off'?'Đã báo nghỉ lúc ':'Đã gửi lúc ')+r.at.slice(11,16)+(p.att==='Off'?'.':`: ${fm(items.reduce((a,i)=>a+paid(i),0))} sản phẩm, ${fm(rev())} đ.`)+' Trong hôm nay bạn vẫn sửa được.';if(A)s.textContent=`Đã gửi yêu cầu sửa ngày ${vd()} lúc ${r.at.slice(11,16)}. Chờ PG Lead duyệt, số hiện có chưa thay đổi.`;scrollTo(0,0)}
   catch(x){if(/đã qua/.test(x.message))try{await load(D.date,D.store)}catch(e){}err(x.message)}btn()};
 const u=new URLSearchParams(location.search).get('pg');if(u)$('id').value=u;
-if(cred&&(!u||u.toUpperCase()===cred.id))go();
+if(cred&&(!u||u.toUpperCase()===cred.id)){$('login').hidden=true;go()}
 </script></body></html>

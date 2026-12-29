@@ -17,7 +17,7 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 ## 3. Đưa lên GitHub
 1. Tạo repository mới, chế độ Public (GitHub Pages miễn phí cần Public).
 2. Mở `config.js`, dán link `/exec` vào `API_URL`.
-3. Tải lên 7 file: `index.html`, `admin.html`, `gia.html`, `kiemkho.html`, `app.css`, `config.js`, `README.md`. **Không tải file Excel lên GitHub.**
+3. Tải lên toàn bộ file trong repo này, gồm cả thư mục `lib`. **Không tải file Excel có số liệu, PIN hay mã admin lên GitHub.**
 4. **Settings > Pages > Deploy from a branch > main > / (root) > Save**. Chờ vài phút.
 
 ## 4. Gửi link
@@ -29,13 +29,20 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Target tháng, loại PG (FT/PT), ngày công: trang `target.html`, lưu theo từng tháng ở tab Monthly Target.
 - Tối thiểu mỗi ngày = (target - MTD đến hết hôm qua) / số ngày công còn lại, tính cả hôm nay.
 
-## Giá theo account và ngày (chỉ PG Lead)
-- Mở `gia.html` (nút Đổi giá ở trang admin), nhập mã admin. PG chỉ xem được giá.
-- Chọn account, ngày áp dụng, nhập giá mới cho SKU nào đổi, bấm Lưu. SKU để trống giữ giá cũ.
-- Để trống "Đến hết ngày": dùng tới lần đổi sau. Điền ngày kết thúc: giá khuyến mãi, hết hạn tự về giá thường.
-- Cửa hàng có giá riêng: chọn cửa hàng thay vì account, giá này được ưu tiên.
-- Doanh thu luôn tính theo giá của đúng ngày bán. Sửa hoặc xoá giá quá khứ thì doanh thu tính lại.
-- Nhập nhiều giá một lúc: dán thẳng vào tab Price Log (From, To, Account, SKU Code, SKU Name, Price), rồi mở trang admin để tính lại.
+## Các trang của PG Lead
+Đăng nhập một lần bằng mã admin, máy sẽ nhớ cho mọi trang tới khi bấm Đăng xuất. Không đăng nhập trên máy dùng chung.
+- `admin.html`: tổng quan. `baocao.html`: báo cáo ngày. Bấm tên cửa hàng hoặc PG để mở `chitiet.html` (từng ngày, từng SKU, số lượng, doanh số, tải Excel).
+- `quanly.html`: tạo, sửa, khoá tài khoản PG và Sales Trainee, cấp lại PIN, tạo cửa hàng và chuỗi mới, ẩn hoặc hiện chuỗi.
+- `gia.html`: cập nhật giá. `lich.html`: lịch làm việc. `target.html`: target. `kho.html`: kho và PO.
+
+## Giá (chỉ PG Lead, chỉ bằng file Excel)
+- Trang `gia.html`: tải file mẫu, điền cột vàng, up lên, kiểm tra rồi bấm Lưu. Không nhập tay trên web. PG chỉ xem được giá.
+- Giá để trống: giữ nguyên. Để trống Đến ngày: giá thường, dùng từ ngày đó trở đi. Có Đến ngày: giá khuyến mãi, hết hạn tự về giá thường.
+- Cửa hàng có giá riêng được ưu tiên hơn giá chuỗi.
+- Giá là giá net. Doanh thu = số lượng PG nhập (gồm hàng tặng) x giá của đúng ngày bán. Sửa giá quá khứ thì doanh thu tính lại, trừ các dòng đã nhập từ file cũ (Imported).
+
+## Lịch làm việc
+- Trang `lich.html`: chọn tháng, tải file mẫu, điền, up lên. Mã: 1, 2, 3 là ca; OFF, AL, UL, SL, H. Dòng để trống giữ lịch cũ.
 
 ## Kho và PO (`kho.html`, chỉ PG Lead)
 - Tồn hiện tại = tồn đầu kỳ hoặc lần PG đếm gần nhất + hàng nhập - số bán. Số bán PG báo hoặc sửa thì tồn đổi theo.
@@ -45,9 +52,7 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Mở đợt kiểm kho thì PG mới thấy `kiemkho.html`. Đóng đợt để khoá.
 - Target cửa hàng = tổng target các PG của cửa hàng đó.
 
-## Giá full, khuyến mãi, PO
-- Giá full trước khuyến mãi: tab Assignment, cột Unit Price. Giá ở Price Log (trang Đổi giá) được ưu tiên trong thời gian áp dụng.
-- Mua X tặng Y: trang Đổi giá. Tặng cùng SKU: PG nhập tổng scan và số hàng tặng. Tặng SKU khác: PG nhập số khách trả tiền và số hàng tặng kèm. Doanh thu chỉ tính hàng khách trả tiền, tồn trừ cả hàng tặng.
+## PO
 - PO sell in: tạo ở trang Kho và PO, bấm Đã giao thì mới cộng vào kho. Lưu ở tab Sell In PO.
 
 ## Mã cửa hàng và giá theo chuỗi
@@ -55,7 +60,6 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Tab Chain Price: giá full theo chuỗi. Ô trống điền tay được; ô đã có giá lấy từ Assignment.
 
 ## Vận hành
-- PG nghỉ việc: cột Active ghi `No`. Quên PIN: xoá ô PIN rồi chạy lại `setup`, hoặc gõ PIN mới.
-- PG làm nhiều cửa hàng: cột Store Code ghi `EM001,EM002`.
+- PG nghỉ việc, quên PIN, làm nhiều cửa hàng: sửa ở trang `quanly.html`.
 - Lộ mã admin: chạy `resetAdminKey`.
 - Sửa `Code.gs` xong phải vào **Deploy > Manage deployments > Edit > New version**, link giữ nguyên.

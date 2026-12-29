@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG Lead: kho và PO</title><link rel="stylesheet" href="app.css?v=18"></head><body>
-<header><h1 data-en="Stock and PO">Kho và PO sell in</h1><p data-en="PG Lead only">Chỉ dành cho PG Lead</p><div class="lang"><button type="button" data-lang="both">VI + EN</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div></header>
+<title>PG Lead: kho và PO</title><link rel="stylesheet" href="app.css?v=20"></head><body>
+<header data-nav><h1 data-en="Stock and PO">Kho và PO sell in</h1><p data-en="PG Lead only">Chỉ dành cho PG Lead</p><div class="lang"><button type="button" data-lang="both">VI + EN</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div></header>
 <main class="wide"><div class="err" id="err" role="alert" hidden></div>
-<form class="card" id="login"><label><span data-en="Admin code">Mã admin</span><input id="key" type="password" autocomplete="current-password" required></label><br><button class="pri"><span data-en="Continue">Vào xem kho</span></button></form>
-<div id="app" hidden>
+<div id="app" data-app hidden>
 <section class="card"><div class="tools"><label><span data-en="Store">Cửa hàng</span><select id="st"></select></label><label><span data-en="Order to cover (days)">Đặt đủ bán (ngày)</span><input id="cov" inputmode="numeric" maxlength="3"></label></div>
-<div class="tools" style="margin-top:10px"><a href="admin.html"><button type="button"><span data-en="Back to report">Quay lại báo cáo</span></button></a><button id="csv"><span data-en="Download PO CSV">Tải CSV làm PO</span></button><button id="copy"><span data-en="Copy PO">Chép PO</span></button></div></section>
+<div class="tools" style="margin-top:10px"><button id="csv"><span data-en="Download PO CSV">Tải CSV làm PO</span></button><button id="copy"><span data-en="Copy PO">Chép PO</span></button></div></section>
 <div class="kpis" id="kpi"></div>
 <section class="card"><h2 data-en="Stock report and suggested PO">Báo cáo tồn và đề xuất PO</h2><div class="scroll" id="rep"></div><div class="note" data-en="On hand = latest opening or count + received − sold. Suggested = average daily sales × days to cover − on hand − on order, in single units.">Tồn hiện tại = tồn đầu kỳ hoặc lần đếm gần nhất + hàng nhập − đã bán. Đề xuất = bán trung bình mỗi ngày × số ngày cần đủ bán − tồn hiện tại − hàng đang giao, tính theo đơn vị sản phẩm.</div></section>
 <section class="card"><h2 data-en="Sell-in POs">PO sell in</h2><div id="pos"></div></section>
@@ -18,14 +17,12 @@
 <div class="tools"><button id="rq"><span data-en="Open stock count">Mở đợt kiểm kho</span></button><button id="rx"><span data-en="Close count">Đóng đợt</span></button></div><div class="scroll" id="cnt" style="margin-top:10px"></div></section>
 <section class="card"><h2 data-en="History">Lịch sử nhập kho</h2><div class="scroll" id="log"></div></section>
 </div></main>
-<script src="config.js?v=5"></script><script src="lang.js?v=9"></script><script>
-const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),nf=n=>Math.round(n).toLocaleString(LOC()),n1=n=>n.toLocaleString(LOC(),{maximumFractionDigits:1}),vn=d=>d.split('-').reverse().join('/');
-let D,key='',extra=[],val={},L=[],PG=[];const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};key=ls('pg_admin')||'';$('cov').value=ls('pg_cover')||'30';
-const err=m=>{$('err').hidden=!m;$('err').textContent=E(m||'');if(m)$('err').scrollIntoView({block:'center'})},busy=async f=>{err('');try{await f()}catch(e){err(e.message)}};
-async function api(o){if(!window.API_URL)throw Error('Chưa cấu hình API_URL trong config.js');let j;try{j=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({key,...o})})).json()}catch(e){throw Error(P('Không nối được với máy chủ. Kiểm tra mạng rồi thử lại.','Cannot reach the server. Check the network and try again.','\n'))}if(!j.ok)throw Error(/^Yêu cầu không hợp lệ/.test(j.error)?OLD():j.error);return j}
+<script src="config.js?v=5"></script><script src="lang.js?v=20"></script><script src="admin.js?v=20"></script><script>
+const nf=n=>Math.round(n).toLocaleString(LOC()),n1=n=>n.toLocaleString(LOC(),{maximumFractionDigits:1}),vn=d=>d.split('-').reverse().join('/');
+let D,extra=[],val={},L=[],PG=[];const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};$('cov').value=ls('pg_cover')||'30';
 const tbl=(h,r,e)=>r.length?`<table><thead><tr>${h.map(x=>`<th class="${x[1]||''}">${x[0]}</th>`).join('')}</tr></thead><tbody>${r.map(q=>`<tr>${q.map((c,i)=>`<td class="${h[i][1]||''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<div class="note">${e}</div>`;
 const nm=c=>(D.stores.find(s=>s.code===c)||{}).name||c;
-async function load(){D=await api({action:'inventory'});ls('pg_admin',key);$('login').hidden=true;$('app').hidden=false;if(!$('date').value)$('date').value=D.today;$('date').max=D.today;sel();draw()}
+async function load(){D=await api({action:'inventory'});if(!$('date').value)$('date').value=D.today;$('date').max=D.today;sel();draw()}
 function sel(){const v=$('st').value||'ALL',k=$('kind').value||'po';$('st').innerHTML='<option value="ALL">'+P('Tất cả cửa hàng','All stores')+'</option>'+D.stores.filter(s=>s.active).map(s=>`<option value="${esc(s.code)}">${esc(s.name)}</option>`).join('');$('st').value=v;
   $('kind').innerHTML=`<option value="po">${P('Tạo PO sell in','New sell-in PO')}</option><option value="open">${P('Tồn đầu kỳ','Opening stock')}</option><option value="in">${P('Hàng nhập không qua PO','Received without PO')}</option>`;$('kind').value=k}
 function calc(x,c){const t=Math.max(Math.ceil(x.avg*c),x.min||0);const po=x.qty==null?null:Math.max(0,t-Math.max(x.qty,0)-(x.incoming||0));
@@ -70,5 +67,5 @@ $('csv').onclick=()=>{const q=(v,t)=>{v=String(v??'');return t&&/^\d{12,}$/.test
 $('copy').onclick=async()=>{const p=L.filter(x=>x.po),o=[P('ĐỀ XUẤT PO SELL IN','SUGGESTED SELL-IN PO')+' '+vn(D.today)+' ('+P('đủ bán','cover')+' '+$('cov').value+' '+P('ngày','days')+')'];[...new Set(p.map(x=>x.store))].forEach(s=>{o.push('',nm(s)+':');p.filter(x=>x.store===s).forEach(x=>o.push(`- ${x.name}: ${nf(x.po)}, ${P('tồn','on hand')} ${nf(x.qty)}`))});if(!p.length)o.push(P('Chưa có SKU cần đặt.','Nothing to order.'));
   const t=o.join('\n');try{await navigator.clipboard.writeText(t);$('copy').firstChild.innerHTML=T('Đã chép','Copied');setTimeout(applyLang,1800)}catch(e){prompt(P('Chép nội dung','Copy the text')+':',t)}};
 window.onLang=()=>{if(D){sel();draw()}};
-$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();busy(load)};if(key)busy(load);
+start(()=>load());
 </script></body></html>
