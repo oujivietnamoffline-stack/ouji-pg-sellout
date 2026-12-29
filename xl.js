@@ -13,3 +13,14 @@ async function xopen(file){if(!/\.xlsx$/i.test(file.name))throw Error(W2('Chỉ 
   const X=await XL(),wb=new X.Workbook();try{await wb.xlsx.load(await file.arrayBuffer())}catch(e){throw Error(W2('Không đọc được file này. Tải lại file mẫu rồi điền lại.','Cannot read this file. Download the template again.'))}return wb}
 /** Tìm sheet và dòng tiêu đề theo chữ trong ô */
 function xfind(wb,txt){for(const ws of wb.worksheets)for(let r=1;r<=15;r++){const row=ws.getRow(r);for(let c=1;c<=8;c++)if(xs(row.getCell(c)).toLowerCase()===txt.toLowerCase())return{ws,r}}return null}
+
+/** Dựng 1 sheet mẫu: dòng 4 tiêu đề, dòng 5 hướng dẫn, dữ liệu từ dòng 6 */
+function xform(wb,{name,title,note,head,hint,widths,rows=[],n=60,mid=[]}){const f=(c,b,o)=>{c.font={name:'Arial',size:10,bold:!!b,...o}},ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:5}]});ws.getCell('A1').value=title;f(ws.getCell('A1'),1,{size:13});ws.getCell('A2').value=note;f(ws.getCell('A2'));widths.forEach((w,i)=>ws.getColumn(i+1).width=w);
+  head.forEach((h,i)=>{const a=ws.getRow(4).getCell(i+1),b=ws.getRow(5).getCell(i+1);a.value=h;b.value=hint[i];f(a,1);f(b,0,{size:9,italic:true,color:{argb:'FF666666'}});[a,b].forEach(c=>{c.fill=XF.head;c.border=XB;c.alignment={horizontal:'center',vertical:'middle',wrapText:true}})});ws.getRow(5).height=50;
+  for(let r=0;r<n;r++)for(let i=0;i<head.length;i++){const c=ws.getRow(6+r).getCell(i+1);c.value=(rows[r]||[])[i]||null;f(c);c.border=XB;c.fill=XF.inp;c.numFmt='@';if(mid.includes(i))c.alignment={horizontal:'center'}}return ws}
+/** Sheet danh mục để làm danh sách chọn: cols = [[tiêu đề, độ rộng, [giá trị]]] */
+function xlist(wb,cols){const ws=wb.addWorksheet('Danh muc');cols.forEach(([h,w,l],i)=>{ws.getColumn(i+1).width=w;[h,...l].forEach((v,r)=>{const c=ws.getRow(r+1).getCell(i+1);c.value=v;c.font={name:'Arial',size:10,bold:!r};if(!r){c.fill=XF.head;c.border=XB}})});return(ws2,col,i,free,n=60)=>{const L='ABCDEFGH'[i];for(let r=6;r<6+n;r++)ws2.getCell(col+r).dataValidation={type:'list',allowBlank:true,formulae:[`'Danh muc'!$${L}$2:$${L}$${cols[i][2].length+1}`],showErrorMessage:!free,errorTitle:'Không có trong danh mục',error:'Chọn 1 dòng trong danh sách'}}}
+/** Đọc file mẫu: trả về [{r: số dòng, c: [ô theo thứ tự head]}] */
+async function xrows(file,key,head){const wb=await xopen(file),h=xfind(wb,key);if(!h||h.ws.name==='Vi du'||h.ws.name==='Danh muc')throw Error(W2('File này không đúng mẫu. Tải lại file mẫu.','This is not the template. Download it again.'));
+  const col=[],hr=h.ws.getRow(h.r),out=[];for(let c=1;c<=20;c++){const i=head.indexOf(xs(hr.getCell(c)));if(i>=0&&!col[i])col[i]=c}head.forEach((x,i)=>{if(!col[i])throw Error(W2(`File thiếu cột ${x}. Tải lại file mẫu.`,`Column ${x} is missing. Download the template again.`))});
+  h.ws.eachRow((w,r)=>{if(r<h.r+2)return;const c=head.map((_,i)=>w.getCell(col[i]));if(c.some(z=>xs(z)))out.push({r,c})});return out}

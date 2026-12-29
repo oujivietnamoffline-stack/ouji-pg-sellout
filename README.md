@@ -32,7 +32,8 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 ## Các trang của PG Lead
 Đăng nhập một lần bằng mã admin, máy sẽ nhớ cho mọi trang tới khi bấm Đăng xuất. Không đăng nhập trên máy dùng chung.
 - `admin.html`: tổng quan. `baocao.html`: báo cáo ngày n-1 theo chuỗi, cửa hàng, top 3 SKU, từng ngày từ đầu tháng kèm số PG đi làm; tạo ảnh gửi Zalo, chép tin nhắn, tải Excel. Bấm tên cửa hàng hoặc PG để mở `chitiet.html` (từng ngày, từng SKU, số lượng, doanh số, tải Excel).
-- `quanly.html`: tạo, sửa, khoá tài khoản PG và Sales Trainee, cấp lại PIN, thêm cửa hàng và chuỗi mới bằng file Excel mẫu, ẩn hoặc hiện chuỗi.
+- `quanly.html`: tạo tài khoản PG và Sales Trainee (từng bạn trên web hoặc nhiều bạn bằng file Excel, có ngày bắt đầu đi làm), sửa, khoá, cấp lại PIN, thêm cửa hàng và chuỗi mới bằng file Excel mẫu, ẩn hoặc hiện chuỗi. Target đặt ở `target.html`.
+- `sku.html`: danh mục SKU của chuỗi (tab Chain SKU) và từng cửa hàng (tab Assignment), sửa bằng file Excel hoặc tick trên web. Cửa hàng mới lấy theo chuỗi. Thêm bớt ở chuỗi thì áp dụng xuống các cửa hàng, phần cửa hàng tự chỉnh vẫn giữ. SKU bỏ khỏi cửa hàng được ghi Status = Off trong Assignment, không xoá dòng để doanh thu cũ còn giá.
 - Nút VND / USD ở báo cáo, tổng quan và trang chi tiết chỉ đổi cách hiển thị. Tỷ giá nhập tay, lưu chung cho mọi máy, mặc định 26.000. Sheet luôn lưu VND.
 - `gia.html`: cập nhật giá. `lich.html`: lịch làm việc. `target.html`: target. `kho.html`: kho và PO.
 
