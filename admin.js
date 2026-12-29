@@ -16,6 +16,20 @@ function askKey(){$('login').hidden=false;document.querySelectorAll('[data-app]'
 /** Đã đăng nhập thì vào thẳng, không hiện ô mã. Mất mạng thì báo lỗi kèm nút thử lại chứ không bắt nhập lại mã */
 async function go_(){err('');$('rt').hidden=true;$('login').hidden=true;wait(true);try{await boot();KEY.set(key);document.querySelectorAll('[data-app]').forEach(e=>e.hidden=false);if(window.shown)window.shown()}catch(e){err(e.message);if(!key)askKey();else if($('login').hidden)$('rt').hidden=false}wait(false)}
 function start(f){boot=f;if(key)go_();else askKey()}
+/* ---------- đổi VND / USD: chỉ đổi cách hiển thị, số lưu trong Sheet luôn là VND ---------- */
+let CUR='VND',RATE=26000,curOn=null;try{CUR=localStorage.getItem('pg_cur')==='USD'?'USD':'VND';RATE=+localStorage.getItem('pg_rate')||26000}catch(e){}
+const usd=()=>!!curOn&&CUR==='USD',cv=n=>usd()?n/RATE:n,loc_=()=>typeof LOC==='function'?LOC():typeof EN!=='undefined'&&EN?'en-US':'vi-VN',fx=(n,a,b)=>n.toLocaleString(loc_(),{minimumFractionDigits:a,maximumFractionDigits:b});
+const ms=(n,k=0)=>usd()?fx(Math.round(n/RATE)||0,0,0):fx(n/1e6,k,1),m0=n=>fx(Math.round(cv(n))||0,0,0),mp=n=>usd()?fx(n/RATE,2,2):m0(n),md=n=>m0(n)+(usd()?' USD':' đ');
+const setRate=j=>{if(j&&j.rate){RATE=j.rate;try{localStorage.setItem('pg_rate',RATE)}catch(e){}}curBar()};
+function curBar(){const e=$('cur');if(!e)return;if(!e.firstChild){e.innerHTML='<div class="seg"><button type="button" data-cur="VND">VND</button><button type="button" data-cur="USD">USD</button></div><label id="crl"><span>1 USD =</span><input id="cr" inputmode="numeric" autocomplete="off" maxlength="9"><span>đ</span></label>';
+    e.onclick=x=>{const c=x.target.dataset.cur;if(!c)return;CUR=c;try{localStorage.setItem('pg_cur',c)}catch(z){}curBar();curOn()};
+    $('cr').oninput=()=>{const v=$('cr').value.replace(/\D/g,'');$('cr').value=v?fx(+v,0,0):''};
+    $('cr').onchange=()=>{const v=+$('cr').value.replace(/\D/g,'');if(!(v>=1000&&v<=1e6)){curBar();return err('Tỷ giá không hợp lệ')}if(v===RATE)return;RATE=v;try{localStorage.setItem('pg_rate',v)}catch(z){}err('');curOn();api({action:'setrate',rate:v}).catch(z=>err(z.message))}}
+  e.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cur===CUR));$('crl').hidden=CUR!=='USD';$('cr').value=fx(RATE,0,0)}
+/** Từng ngày từ đầu tháng: số PG đi làm, số PG chưa có số, số lượng, doanh số, luỹ kế */
+function dayCalc(D,st,ids,rev){if(!D.days||!D.dsum)return null;const n=+D.to.slice(8),L=[];for(let i=1;i<=n;i++)L.push({d:D.to.slice(0,8)+String(i).padStart(2,'0'),on:0,no:0,q:0,g:0,cum:0});
+  D.days.forEach(x=>{if((st&&!x[2].some(s=>st.has(s)))||(ids&&!ids(x[1])))return;const o=L[+x[0].slice(8)-1];o.on++;if(!x[3])o.no++});
+  (rev||D.dsum.filter(x=>!st||st.has(x[1]))).forEach(x=>{const o=L[+x[0].slice(8)-1];o.q+=x[2];o.g+=x[3]});let c=0;L.forEach(o=>{o.cum=c+=o.g;o.pp=o.on-o.no>0?o.g/(o.on-o.no):null});return L}
 (function(){const m=document.querySelector('main'),b=document.createElement('div');b.innerHTML=`<div id="ld" class="ld" role="status" hidden><i></i>${W1('Đang tải dữ liệu…','Loading…')}</div><button type="button" id="rt" class="pri" style="margin-bottom:12px" hidden>${W1('Thử lại','Try again')}</button>
 <form class="card" id="login" hidden><label>${W1('Mã admin','Admin code')}<input id="key" type="password" autocomplete="current-password" required></label><p style="margin:8px 0 12px;font-size:14px;color:var(--mute)">${W1('Chỉ cần nhập 1 lần trên máy này. Các trang khác tự vào.','Enter it once on this device. Other pages open directly.')}</p><button class="pri">${W1('Đăng nhập','Sign in')}</button></form>`;
   const e=$('err');while(b.firstChild)m.insertBefore(b.firstChild,e?e.nextSibling:m.firstChild);

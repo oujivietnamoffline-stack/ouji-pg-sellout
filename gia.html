@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG Lead: giá</title><link rel="stylesheet" href="app.css?v=20"></head><body>
+<title>PG Lead: giá</title><link rel="stylesheet" href="app.css?v=21"></head><body>
 <header data-nav><h1 data-en="Prices">Cập nhật giá</h1><p data-en="By Excel file only, PG Lead only">Chỉ cập nhật bằng file Excel, chỉ PG Lead</p><div class="lang"><button type="button" data-lang="both">VI + EN</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div></header>
 <main class="wide"><div class="err" id="err" role="alert" hidden></div><div id="app" data-app hidden>
 <section class="card"><h2 class="step" data-s="1"><span data-en="Download the template">Tải file mẫu</span></h2><div class="tools"><label><span data-en="Chain or store">Chuỗi hoặc cửa hàng</span><select id="ta"></select></label><label><span data-en="From (optional)">Từ ngày (điền sẵn)</span><input type="date" id="tf"></label><label><span data-en="To (optional)">Đến ngày (điền sẵn)</span><input type="date" id="tt"></label><button type="button" id="dl" style="background:var(--main);color:#fff"><span data-en="Download template">Tải file mẫu</span></button></div>
@@ -10,7 +10,7 @@
 <section class="card" id="pb" hidden><h2 data-en="Buy X get Y promotions entered earlier">Khuyến mãi mua X tặng Y đã nhập trước đây</h2><div class="scroll" id="pl"></div></section>
 <section class="card"><h2 data-en="Price history">Lịch sử giá</h2><div class="scroll" id="log" style="max-height:440px;overflow:auto"></div></section>
 </div></main>
-<script src="config.js?v=5"></script><script src="lang.js?v=20"></script><script src="admin.js?v=20"></script><script src="xl.js?v=20"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=21"></script><script src="admin.js?v=21"></script><script src="xl.js?v=21"></script><script>
 const nf=n=>Number(n).toLocaleString(LOC()),vn=d=>d.split('-').reverse().join('/');let D,TP,ST=null;
 const HD=['Chuỗi / mã cửa hàng','Mã SKU','Sản phẩm','Loại','Giá thường','Giá đang bán','Đang KM đến ngày','GIÁ MỚI (đ)','Từ ngày','Đến ngày','Ghi chú KM'];
 const opts=all=>(all?`<option value="">${P('Tất cả chuỗi','All chains')}</option>`:'')+`<optgroup label="${P('Cả chuỗi','Whole chain')}">`+D.accounts.map(a=>`<option>${esc(a)}</option>`).join('')+`</optgroup><optgroup label="${P('Riêng 1 cửa hàng','One store only')}">`+D.stores.map(s=>`<option value="${esc(s[0])}">${esc(s[1])}</option>`).join('')+'</optgroup>';

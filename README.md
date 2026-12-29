@@ -31,8 +31,9 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 
 ## Các trang của PG Lead
 Đăng nhập một lần bằng mã admin, máy sẽ nhớ cho mọi trang tới khi bấm Đăng xuất. Không đăng nhập trên máy dùng chung.
-- `admin.html`: tổng quan. `baocao.html`: báo cáo ngày. Bấm tên cửa hàng hoặc PG để mở `chitiet.html` (từng ngày, từng SKU, số lượng, doanh số, tải Excel).
-- `quanly.html`: tạo, sửa, khoá tài khoản PG và Sales Trainee, cấp lại PIN, tạo cửa hàng và chuỗi mới, ẩn hoặc hiện chuỗi.
+- `admin.html`: tổng quan. `baocao.html`: báo cáo ngày n-1 theo chuỗi, cửa hàng, top 3 SKU, từng ngày từ đầu tháng kèm số PG đi làm; tạo ảnh gửi Zalo, chép tin nhắn, tải Excel. Bấm tên cửa hàng hoặc PG để mở `chitiet.html` (từng ngày, từng SKU, số lượng, doanh số, tải Excel).
+- `quanly.html`: tạo, sửa, khoá tài khoản PG và Sales Trainee, cấp lại PIN, thêm cửa hàng và chuỗi mới bằng file Excel mẫu, ẩn hoặc hiện chuỗi.
+- Nút VND / USD ở báo cáo, tổng quan và trang chi tiết chỉ đổi cách hiển thị. Tỷ giá nhập tay, lưu chung cho mọi máy, mặc định 26.000. Sheet luôn lưu VND.
 - `gia.html`: cập nhật giá. `lich.html`: lịch làm việc. `target.html`: target. `kho.html`: kho và PO.
 
 ## Giá (chỉ PG Lead, chỉ bằng file Excel)
@@ -42,7 +43,7 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Giá là giá net. Doanh thu = số lượng PG nhập (gồm hàng tặng) x giá của đúng ngày bán. Sửa giá quá khứ thì doanh thu tính lại, trừ các dòng đã nhập từ file cũ (Imported).
 
 ## Lịch làm việc
-- Trang `lich.html`: chọn tháng, tải file mẫu, điền, up lên. Mã: 1, 2, 3 là ca; OFF, AL, UL, SL, H. Dòng để trống giữ lịch cũ.
+- Trang `lich.html`: chọn tháng, tải file mẫu của tháng đó, điền, up lên. Mã: 1, 2, 3 là ca; OFF, AL, UL, SL, H. Dòng để trống giữ lịch cũ.
 
 ## Kho và PO (`kho.html`, chỉ PG Lead)
 - Tồn hiện tại = tồn đầu kỳ hoặc lần PG đếm gần nhất + hàng nhập - số bán. Số bán PG báo hoặc sửa thì tồn đổi theo.
@@ -63,3 +64,6 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - PG nghỉ việc, quên PIN, làm nhiều cửa hàng: sửa ở trang `quanly.html`.
 - Lộ mã admin: chạy `resetAdminKey`.
 - Sửa `Code.gs` xong phải vào **Deploy > Manage deployments > Edit > New version**, link giữ nguyên.
+
+## Thư viện
+- `lib/exceljs.min.js` (ExcelJS 4.4.0, MIT), `lib/html2canvas.min.js` (html2canvas 1.4.1, MIT).
