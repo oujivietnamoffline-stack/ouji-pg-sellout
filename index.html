@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG nhập sell out</title><link rel="stylesheet" href="app.css?v=22"></head><body>
+<title>PG nhập sell out</title><link rel="stylesheet" href="app.css?v=23"></head><body>
 <header><h1>Báo cáo sell out hằng ngày</h1><p id="who">Đăng nhập để bắt đầu</p></header>
 <main>
 <div class="err" id="err" role="alert" hidden></div>
@@ -10,6 +10,7 @@
 <label>Mã PIN<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label></div>
 <button class="pri">Vào nhập số</button></form>
 <form id="form" hidden novalidate>
+<section class="card" id="gk" hidden></section>
 <section class="card" id="mtd"></section>
 <section class="card"><div class="row" style="margin:0"><label>Ngày<input type="date" id="date" required></label><label>Cửa hàng<select id="store"></select></label></div>
 <a class="note warn" id="req" href="kiemkho.html" style="display:block;font-weight:600" hidden></a><div class="note" id="state" hidden></div><label id="whyb" style="margin-top:10px" hidden>Lý do nhập bù hoặc sửa (bắt buộc)<textarea id="why" rows="2" maxlength="300" placeholder="Ví dụ: quên nhập hôm qua, nhập nhầm số KA 40"></textarea></label><div id="my"></div></section>
@@ -29,6 +30,15 @@
 <div class="bar"><div><p id="sum"></p><button class="pri" id="send">Tạm tính và gửi</button></div></div>
 </form></main>
 <dialog id="cf" aria-labelledby="cft"><h2 id="cft"></h2><div id="cfl"></div><div id="cfs"></div><div class="row" style="margin:14px 0 0"><button type="button" id="cfx">Sửa lại</button><button type="button" id="cfo" class="pri" style="min-height:46px;font-size:16px">Xác nhận gửi</button></div></dialog>
+<dialog id="pd" aria-labelledby="pdt"><form id="pf" novalidate><h2 id="pdt" style="font-size:19px"></h2><p id="pdn" style="margin:0 0 4px;font-weight:600"></p><div class="note" id="pds" style="margin:0 0 10px"></div>
+<label>Giá ghi trên kệ cho 1 sản phẩm (đ)<input id="p_g" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="Ví dụ 170.000"></label>
+<label style="margin-top:10px">Khuyến mãi ghi trên kệ<select id="p_d"><option value="">Không có, hoặc đã giảm thẳng vào giá</option><option value="1+1">Mua 1 tặng 1</option><option value="2+1">Mua 2 tặng 1</option><option value="3+1">Mua 3 tặng 1</option><option value="other">Khác, ghi rõ ở phần ghi chú</option></select></label><div class="note" id="p_n" hidden></div>
+<div class="row" style="margin:10px 0 0"><label>Áp dụng từ ngày<input type="date" id="p_f"></label><label>Đến ngày<input type="date" id="p_t"></label></div>
+<label class="ckl"><input type="checkbox" id="p_e">Trên kệ không ghi ngày kết thúc</label>
+<div style="margin-top:12px;font-size:13px;color:var(--mute)">Ảnh chụp bảng giá trên kệ (bắt buộc, tối đa 3 ảnh)</div><div class="ph" id="p_p"></div><label class="pb" id="p_l">Chụp hoặc chọn ảnh<input type="file" id="p_i" accept="image/*" multiple></label>
+<label style="margin-top:10px">Ghi chú<textarea id="p_w" rows="2" maxlength="300"></textarea></label>
+<div class="err" id="p_x" role="alert" style="margin:10px 0 0" hidden></div>
+<div class="row" style="margin:14px 0 0"><button type="button" id="p_c">Đóng</button><button class="pri" id="p_s" style="min-height:46px;font-size:16px">Gửi PG Lead</button></div></form></dialog>
 <script src="config.js?v=5"></script>
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -54,7 +64,7 @@ async function load(date,store){
   allOn=false;shown=new Set(items.filter(i=>val(i.sold)>0||!D.assigned.includes(i.sku)).map(i=>i.sku));D.assigned.slice(0,Math.max(D.hot==null?999:D.hot,8)).forEach(s=>shown.add(s));
   $('req').hidden=!D.countReq;$('req').textContent='PG Lead yêu cầu kiểm kho. Bấm vào đây để nhập số đếm.';
   const st=$('state');st.hidden=!dr&&!D.mine&&!ask();st.className='note'+(dr?' warn':'');st.textContent=dr?'Có số vừa sửa nhưng chưa gửi.':ask()?(pe?`Yêu cầu gửi lúc ${pe.at.slice(11,16)} ngày ${pe.at.slice(8,10)}/${pe.at.slice(5,7)} đang chờ PG Lead duyệt. Gửi lại thì yêu cầu mới thay yêu cầu này.`:`${D.mine?'Ngày này đã có số.':'Ngày này chưa có số.'} Ngày đã qua phải được PG Lead duyệt thì số mới vào báo cáo.`):!D.mine?'':D.locked?'Báo cáo hôm qua đã gửi. Cần sửa thì báo PG Lead.':'Đã gửi lúc '+D.mine.at.slice(11,16)+'. Trong hôm nay bạn sửa số rồi bấm cập nhật lúc nào cũng được.';
-  my();ca();draw();btn()}
+  my();gia();ca();draw();btn()}
 let was='';const past=()=>D.date<D.today,ask=()=>!!D.minDate&&past(),vd=()=>D.date.split('-').reverse().slice(0,2).join('/'),ngay=()=>past()?'ngày '+vd():'hôm nay';
 const EST={Pending:['warn','Chờ duyệt'],Approved:['','Đã duyệt'],Rejected:['bad','Không duyệt']};
 function my(){const l=(D.edits||[]).filter(x=>x.d!==D.date||x.store!==D.store||x.st!=='Pending');$('my').innerHTML=l.map(x=>`<div class="note ${EST[x.st][0]}"><b>${EST[x.st][1]}</b>: ${x.d.split('-').reverse().slice(0,2).join('/')}${D.stores.length>1?' '+esc(x.storeName):''}${x.note?'. PG Lead ghi: '+esc(x.note):''}</div>`).join('')}
@@ -71,15 +81,34 @@ function draw(){
   const nm=Object.fromEntries(D.skus.map(s=>[s[0],s]));
   $('items').innerHTML=(items.length?'':'<div class="card">Cửa hàng này chưa được phân SKU. Thêm SKU ở ô bên dưới.</div>')+items.map((i,n)=>{if(!allOn&&!shown.has(i.sku))return '';const s=nm[i.sku]||[i.sku,i.sku,''];
   const f=(k,l,c='')=>`<label class="${c}">${l}<input inputmode="numeric" pattern="[0-9]*" maxlength="5" data-n="${n}" data-k="${k}" value="${esc(i[k]??'')}"></label>`;
-  return `<section class="card sku"><h3>${esc(s[1])}</h3>${s[4]?`<div class="vi">${esc(s[4])}</div>`:''}<div class="code">${esc(s[2])} · ${esc(i.sku)}${D.assigned.includes(i.sku)?'':` · <a href="#" data-del="${n}">Bỏ SKU này</a>`}</div>
+  return `<section class="card sku"><h3>${esc(s[1])}</h3>${s[4]?`<div class="vi">${esc(s[4])}</div>`:''}<div class="code">${esc(s[2])} · ${esc(i.sku)}${D.assigned.includes(i.sku)?'':` · <a href="#" data-del="${n}">Bỏ SKU này</a>`}</div>${pgia(i)}
   <div style="display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:end" class="nums key"><button type="button" data-step="-1" data-n="${n}" aria-label="Bớt 1">−</button>${f('sold',PR(i.sku)?PR(i.sku).gift?'Số khách trả tiền '+ngay():'Tổng scan '+ngay()+' (gồm tặng)':'Tổng bán '+ngay(),'key')}<button type="button" data-step="1" data-n="${n}" aria-label="Thêm 1">+</button></div>
   ${PR(i.sku)?(p=>`<div class="note warn" style="display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center"><div><b>Mua ${p.buy} tặng ${p.get}</b>${p.to?' đến '+p.to.split('-').reverse().slice(0,2).join('/'):''}<br>${p.gift?'Số hàng tặng kèm: '+esc(p.giftName):'Trong đó hàng tặng'}</div><input class="gf" inputmode="numeric" maxlength="5" data-g="${n}" value="${gv(i)}" aria-label="Số hàng tặng" style="text-align:center;margin:0"></div>`)(PR(i.sku)):''}
-  ${s[6]?`<div class="note warn"><b>${esc(s[6])}.</b> Nhập tất cả sản phẩm đã quét, gồm cả hàng tặng. Tiền đã tính theo giá sau khuyến mãi.</div>`:''}
+  ${s[6]?`<div class="note warn">Nhập tất cả sản phẩm đã quét, gồm cả hàng tặng. Tiền đã tính theo giá sau khuyến mãi.</div>`:''}
   <div id="n${n}"></div></section>`}).join('');
   const hid=allOn?0:items.filter(i=>!shown.has(i.sku)).length;$('more').textContent=`Hiện thêm ${hid} SKU chưa bán gần đây`;$('more').dataset.n=hid;items.forEach((_,n)=>calc(n));sum()}
 const price=k=>{const s=D.skus.find(x=>x[0]===k);return s?s[3]:null},full=k=>{const s=D.skus.find(x=>x[0]===k);return s&&s[5]>s[3]?s[5]:0};
 function calc(n){if(!$('n'+n))return;const i=items[n],q=(D.mtdSku[i.sku]||0)+paid(i),p=price(i.sku),pr=PR(i.sku),g=document.querySelector(`[data-g="${n}"]`);if(g&&document.activeElement!==g)g.value=gv(i);
-  $('n'+n).innerHTML=`<div class="code" style="margin:8px 0 0">Luỹ kế tháng: <b>${fm(q)}</b> sản phẩm${p==null?' · <span style="color:var(--warn)">Chưa có giá, chưa tính doanh thu</span>':full(i.sku)?` · Giá sau KM <b>${fm(p)} đ</b> <s>${fm(full(i.sku))}</s>`:` · Giá ${fm(p)} đ`}${stk(i)}</div>${pr&&!pr.gift&&gv(i)>val(i.sold)?'<div class="note bad">Hàng tặng nhiều hơn tổng scan. Kiểm tra lại.</div>':pr&&val(i.sold)?`<div class="code" style="margin:4px 0 0">Khách trả tiền: <b>${fm(paid(i))}</b>${p==null?'':' = '+fm(paid(i)*p)+' đ'}</div>`:''}`}
+  $('n'+n).innerHTML=`<div class="code" style="margin:8px 0 0">Luỹ kế tháng: <b>${fm(q)}</b> sản phẩm${p==null?' · <span style="color:var(--warn)">Chưa có giá, chưa tính doanh thu</span>':''}${stk(i)}</div>${pr&&!pr.gift&&gv(i)>val(i.sold)?'<div class="note bad">Hàng tặng nhiều hơn tổng scan. Kiểm tra lại.</div>':pr&&val(i.sold)?`<div class="code" style="margin:4px 0 0">Khách trả tiền: <b>${fm(paid(i))}</b>${p==null?'':' = '+fm(paid(i)*p)+' đ'}</div>`:''}`}
+/* ---------- giá trên kệ: báo giá sai, trả lời việc PG Lead nhờ kiểm tra ---------- */
+const dm=d=>d.split('-').reverse().slice(0,2).join('/'),PST={Pending:['warn','Chờ PG Lead duyệt'],Approved:['','Đã duyệt'],Rejected:['bad','Không duyệt']};
+function pgia(i){const s=D.skus.find(x=>x[0]===i.sku);if(!s)return '';const p=s[3],w=D.price&&D.price.wait.includes(D.store+'|'+i.sku);
+  return `<div class="gia"><div><span>Giá bán</span> ${p==null?'<b style="color:var(--warn)">chưa có</b>':`<b>${fm(p)} đ</b>${full(i.sku)?` <s>${fm(full(i.sku))}</s>`:''}`}${p!=null&&(s[6]||s[7])?`<small>${esc(s[6]||'')}${s[7]?(s[6]?', đến ':'Áp dụng đến ')+dm(s[7]):''}</small>`:''}</div>${!D.price?'':w?'<span class="tag warn">Đã báo, chờ duyệt</span>':`<button type="button" data-gs="${esc(i.sku)}">${p==null?'Báo giá':'Báo giá sai'}</button>`}</div>`}
+function gia(){const g=D.price,b=$('gk');b.hidden=!g||!(g.chk.length+g.mine.length);if(b.hidden)return b.innerHTML='';
+  b.innerHTML=(g.chk.length?`<h2>PG Lead nhờ kiểm tra giá</h2>${g.chk.map(c=>`<div class="rq"><b>${esc(c.name)}</b><div style="font-size:14px;color:var(--mute)">${esc(c.storeName)}${c.ask?'. '+esc(c.ask):''}</div><button type="button" class="pri" data-ck="${esc(c.id)}" style="min-height:46px;font-size:16px;margin-top:8px">Chụp ảnh và ghi giá trên kệ</button></div>`).join('')}`:'')+
+  (g.mine.length?`<details${g.chk.length?' style="margin-top:12px"':''}><summary style="cursor:pointer;min-height:28px;font-weight:600">Giá bạn đã báo: ${[['Pending','chờ duyệt'],['Approved','đã duyệt'],['Rejected','không duyệt']].map(([k,t])=>[g.mine.filter(x=>x.st===k).length,t]).filter(x=>x[0]).map(x=>x.join(' ')).join(', ')}</summary>${g.mine.map(x=>`<div class="note ${PST[x.st][0]}"><b>${PST[x.st][1]}</b>: ${esc(x.name)}${x.st==='Approved'?`. Giá áp dụng ${esc(x.dec)}`:x.net?`, ${fm(x.net)} đ`:''}${x.note?'. PG Lead ghi: '+esc(x.note):''}</div>`).join('')}</details>`:'')}
+let PM=null,PH=[];const perr=m=>{$('p_x').hidden=!m;$('p_x').textContent=m||'';if(m)$('p_x').scrollIntoView({block:'center'})},pn=()=>+$('p_g').value.replace(/\D/g,'');
+function popen(o){PM=o;PH=[];const s=D.skus.find(x=>x[0]===o.sku)||[o.sku,o.name];$('pf').reset();perr('');$('pdt').textContent=o.chk?'Kiểm tra giá trên kệ':'Báo giá sai';$('pdn').textContent=(s[1]||o.name)+(s[4]?' ('+s[4]+')':'');
+  $('pds').innerHTML=o.chk?`${esc(o.storeName)}. Ghi đúng giá và ngày trên bảng giá tại kệ${o.ask?'. PG Lead dặn: '+esc(o.ask):''}`:s[3]==null?'Hệ thống chưa có giá sản phẩm này.':`Hệ thống đang tính <b>${fm(s[3])} đ</b> cho 1 sản phẩm${s[6]?' ('+esc(s[6])+')':''}.`;pcalc();pthumb();$('pd').showModal();$('pd').scrollTop=0}
+function pcalc(){const p=pn(),d=$('p_d').value,m=/^(\d)\+(\d)$/.exec(d),n=$('p_n');n.hidden=!p||!d;n.className='note'+(d==='other'?' warn':'');n.innerHTML=d==='other'?'Ghi rõ khuyến mãi ở phần ghi chú, ví dụ mua 2 tặng 1 chai nước xả.':m?`Tính ra <b>${fm(p*m[1]/(+m[1]+ +m[2]))} đ</b> cho 1 sản phẩm, đã chia cả hàng tặng.`:'';$('p_t').disabled=$('p_e').checked;if($('p_e').checked)$('p_t').value=''}
+const pthumb=()=>{$('p_p').innerHTML=PH.map((x,i)=>`<div><img src="data:image/jpeg;base64,${x}" alt="Ảnh ${i+1}"><button type="button" data-px="${i}" aria-label="Bỏ ảnh ${i+1}">×</button></div>`).join('');$('p_l').hidden=PH.length>=3};
+/** Thu nhỏ ảnh trên máy trước khi gửi để đỡ tốn 4G */
+const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.75).split(',')[1])};im.onerror=()=>{URL.revokeObjectURL(u);no(Error('Không đọc được ảnh này. Chụp lại hoặc chọn ảnh khác.'))};im.src=u});
+$('p_i').onchange=async()=>{const l=[...$('p_i').files];$('p_i').value='';perr('');try{for(const f of l){if(PH.length>=3){perr('Tối đa 3 ảnh.');break}PH.push(await shrink(f));pthumb()}}catch(e){perr(e.message)}};
+$('p_p').onclick=e=>{const i=e.target.dataset.px;if(i!=null){PH.splice(i,1);pthumb()}};$('p_g').oninput=()=>{const v=pn();$('p_g').value=v?fm(v):'';pcalc()};$('p_d').onchange=$('p_e').onchange=pcalc;$('p_c').onclick=()=>$('pd').close();
+$('pf').onsubmit=async e=>{e.preventDefault();perr('');const o=PM,d=$('p_d').value,f=$('p_f').value,t=$('p_t').value;
+  if(!pn())return perr('Chưa nhập giá trên kệ.');if(d==='other'&&!$('p_w').value.trim())return perr('Ghi rõ khuyến mãi trên kệ ở phần ghi chú.');if(!f)return perr('Chưa nhập giá này áp dụng từ ngày nào.');if(!t&&!$('p_e').checked)return perr('Chưa nhập đến ngày nào. Nếu trên kệ không ghi thì tick ô bên dưới.');if(t&&t<f)return perr('Đến ngày phải sau từ ngày.');if(!PH.length)return perr('Chưa chụp ảnh bảng giá trên kệ.');
+  const b=$('p_s');b.disabled=true;b.textContent='Đang gửi ảnh…';try{const r=await api({action:o.chk?'priceans':'pricereq',...cred,store:D.store,sku:o.sku,chk:o.chk,shelf:pn(),deal:d,from:f,to:t,noEnd:$('p_e').checked,note:$('p_w').value,photos:PH});D.price=r.price;$('pd').close();gia();draw();$('gk').hidden=false;$('gk').insertAdjacentHTML('afterbegin',`<div class="note" style="margin:0 0 10px"><b>${o.chk?'Đã gửi ảnh và giá cho PG Lead. Cảm ơn bạn.':'Đã gửi PG Lead. Trong lúc chờ duyệt, bạn cứ nhập số bán bình thường.'}</b></div>`);$('gk').scrollIntoView({block:'start',behavior:'smooth'})}catch(x){perr(x.message)}b.disabled=false;b.textContent='Gửi PG Lead'};
 const out=(l,k)=>l.reduce((a,i)=>{const p=PR(i.sku);return a+(i.sku===k?val(i.sold):0)+(p&&p.gift===k?i.gift!=null&&i.gift!==''&&!('man' in i)&&l!==items?Number(i.gift):gv(i):0)},0);
 function stk(i){const b=(D.stock||{})[i.sku];if(b==null)return '';const n=b+(D.mine?out(D.mine.items,i.sku):0)-out(items,i.sku);return n<0?' · <span style="color:var(--warn)">Bán nhiều hơn tồn, báo PG Lead</span>':` · Tồn còn: <b>${fm(n)}</b>`}
 const tr=n=>Math.abs(n)>=1e6?(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr':fm(n)+' đ',rev=()=>items.reduce((a,i)=>a+paid(i)*(price(i.sku)||0),0);
@@ -108,6 +137,7 @@ document.addEventListener('click',e=>{const a=e.target.dataset;if(a.add){let n=i
   if(a.ca){[$('tin').value,$('tout').value]=a.ca.split(',');chip();sum();save()}
   if(e.target.id==='more'){allOn=true;draw()}
   if(a.step){const i=items[a.n];i.sold=String(Math.max(0,val(i.sold)+ +a.step));document.querySelector(`[data-n="${a.n}"][data-k="sold"]`).value=i.sold;delete i.man;items.forEach((_,n)=>calc(n));sum();save()}
+  if(a.gs)popen({sku:a.gs});if(a.ck){const c=D.price.chk.find(x=>x.id===a.ck);popen({chk:c.id,sku:c.sku,name:c.name,storeName:c.storeName,ask:c.ask})}
   if(a.del){e.preventDefault();items.splice(a.del,1);draw();save()}});
 const go=async(d,s)=>{$('ld').hidden=false;$('rt').hidden=true;try{await load(d,s)}catch(x){err(x.message);if(D){$('date').value=D.date;$('store').value=D.store}else if(/^Mã hoặc PIN|^Sai quá/.test(x.message)){if(/^Mã/.test(x.message))LS.del('pg_cred');$('login').hidden=false}else if($('login').hidden)$('rt').hidden=false}$('ld').hidden=true};$('rt').onclick=()=>go();
 $('date').onchange=$('store').onchange=()=>{if(!$('date').value)$('date').value=D.date;go($('date').value,$('store').value)};

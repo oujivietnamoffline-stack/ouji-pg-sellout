@@ -31,17 +31,22 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 
 ## Các trang của PG Lead
 Đăng nhập một lần bằng mã admin, máy sẽ nhớ cho mọi trang tới khi bấm Đăng xuất. Không đăng nhập trên máy dùng chung.
-- `admin.html`: tổng quan. `baocao.html`: báo cáo ngày n-1 theo chuỗi, cửa hàng, top 3 SKU, từng ngày từ đầu tháng kèm số PG đi làm; tạo ảnh gửi Zalo, chép tin nhắn, tải Excel. Bấm tên cửa hàng hoặc PG để mở `chitiet.html` (từng ngày, từng SKU, số lượng, doanh số, tải Excel).
+- `admin.html`: tổng quan, lịch đi làm trong ngày (ai, ca mấy giờ, cửa hàng nào). `baocao.html`: báo cáo ngày n-1 theo chuỗi, cửa hàng, top 3 SKU, từng ngày từ đầu tháng kèm số PG đi làm; tạo ảnh gửi Zalo, chép tin nhắn, tải Excel. Bấm tên cửa hàng hoặc PG để mở `chitiet.html` (từng ngày, từng SKU, số lượng, doanh số, tải Excel).
 - `quanly.html`: tạo tài khoản PG và Sales Trainee (từng bạn trên web hoặc nhiều bạn bằng file Excel, có ngày bắt đầu đi làm), sửa, khoá, cấp lại PIN, thêm cửa hàng và chuỗi mới bằng file Excel mẫu, ẩn hoặc hiện chuỗi. Target đặt ở `target.html`.
 - `sku.html`: danh mục SKU của chuỗi (tab Chain SKU) và từng cửa hàng (tab Assignment), sửa bằng file Excel hoặc tick trên web. Cửa hàng mới lấy theo chuỗi. Thêm bớt ở chuỗi thì áp dụng xuống các cửa hàng, phần cửa hàng tự chỉnh vẫn giữ. SKU bỏ khỏi cửa hàng được ghi Status = Off trong Assignment, không xoá dòng để doanh thu cũ còn giá.
 - Nút VND / USD ở báo cáo, tổng quan và trang chi tiết chỉ đổi cách hiển thị. Tỷ giá nhập tay, lưu chung cho mọi máy, mặc định 26.000. Sheet luôn lưu VND.
-- `gia.html`: cập nhật giá. `lich.html`: lịch làm việc. `target.html`: target. `kho.html`: kho và PO.
+- `gia.html`: cập nhật giá. `duyetgia.html`: duyệt giá PG báo sai. `lich.html`: lịch làm việc. `target.html`: target. `kho.html`: kho và PO.
 
 ## Giá (chỉ PG Lead, chỉ bằng file Excel)
 - Trang `gia.html`: tải file mẫu, điền cột vàng, up lên, kiểm tra rồi bấm Lưu. Không nhập tay trên web. PG chỉ xem được giá.
 - Giá để trống: giữ nguyên. Để trống Đến ngày: giá thường, dùng từ ngày đó trở đi. Có Đến ngày: giá khuyến mãi, hết hạn tự về giá thường.
 - Cửa hàng có giá riêng được ưu tiên hơn giá chuỗi.
 - Giá là giá net. Doanh thu = số lượng PG nhập (gồm hàng tặng) x giá của đúng ngày bán. Sửa giá quá khứ thì doanh thu tính lại, trừ các dòng đã nhập từ file cũ (Imported).
+
+## PG báo giá sai
+- PG thấy giá bán ở từng sản phẩm khi nhập số. Bấm Báo giá sai: ghi giá trên kệ, khuyến mãi, từ ngày đến ngày và chụp ảnh kệ (bắt buộc). Mua 1 tặng 1 tự chia đôi.
+- PG Lead xem ở `duyetgia.html`, có thể nhờ cửa hàng khác cùng chuỗi chụp ảnh kiểm tra, rồi duyệt cho cả chuỗi hoặc từng cửa hàng, hoặc từ chối. Giá chỉ đổi sau khi duyệt, doanh thu trong khoảng ngày đó tự tính lại.
+- Ảnh nằm trong thư mục Drive của chủ Apps Script, tên `Ouji - Anh gia tren ke`, không chia sẻ công khai. Lưu ở tab Price Requests và Price Checks. Lần đầu chạy `setup` của V23, Google hỏi thêm quyền Drive.
 
 ## Lịch làm việc
 - Trang `lich.html`: chọn tháng, tải file mẫu của tháng đó, điền, up lên. Mã: 1, 2, 3 là ca; OFF, AL, UL, SL, H. Dòng để trống giữ lịch cũ.

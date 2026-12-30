@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG Lead: báo cáo sell out</title><link rel="stylesheet" href="app.css?v=22"></head><body>
+<title>PG Lead: báo cáo sell out</title><link rel="stylesheet" href="app.css?v=23"></head><body>
 <header data-nav><h1 data-en="PG Lead: sell-out report">PG Lead: báo cáo sell out</h1><p id="who" data-en="Enter the admin code">Nhập mã admin để xem</p><div class="lang"><button type="button" data-lang="both">VI + EN</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div></header>
 <main class="wide"><div class="err" id="err" role="alert" hidden></div>
 <div id="app" data-app hidden>
 <section class="card tools"><label><span data-en="From">Từ ngày</span><input type="date" id="from"></label><label><span data-en="To">Đến ngày</span><input type="date" id="to"></label>
 <label><span data-en="Account">Chuỗi</span><select id="chain"></select></label><label><span data-en="PG type">Loại PG</span><select id="ty"></select></label><button id="bT"><span data-en="Today">Hôm nay</span></button><button id="bY"><span data-en="Yesterday">Hôm qua</span></button><button id="bM"><span data-en="Month to date">Từ đầu tháng</span></button></section>
+<a class="note warn" id="pq" href="duyetgia.html" style="display:block;font-weight:600;margin:0 0 12px" hidden></a>
 <section class="card" id="dq" hidden></section>
 <div class="cur" id="cur"></div>
 <div class="kpis" id="kpi"></div>
+<section class="card" id="ros"><h2 data-en="Who is on shift">Lịch đi làm trong ngày</h2><div class="tools sm" style="margin-bottom:8px"><button type="button" id="rp" aria-label="Ngày trước">←</button><label style="flex:0 1 160px"><input type="date" id="rd" aria-label="Ngày"></label><button type="button" id="rn" aria-label="Ngày sau">→</button></div><div id="rl"></div></section>
 <section class="card tools"><a href="baocao.html"><button type="button" class="on"><span data-en="Open the daily report">Mở báo cáo ngày để gửi</span></button></a><button id="copy"><span data-en="Copy report for Zalo">Chép báo cáo gửi Zalo</span></button><button id="csv"><span data-en="Download CSV">Tải CSV</span></button><a id="sheet" target="_blank" rel="noopener"><button type="button"><span data-en="Open Google Sheet">Mở Google Sheet</span></button></a></section>
 <section class="card"><h2 data-en="PGs not reported yet">PG chưa báo cáo</h2><div class="scroll" id="miss"></div></section>
 <section class="card"><h2 data-en="Month progress (VND million)">Tiến độ doanh thu tháng (triệu đồng)</h2><div class="lg" id="lg"></div><div id="tr"></div></section>
@@ -18,7 +20,7 @@
 <section class="card"><h2 data-en="By SKU">Theo SKU</h2><div class="tc"><div class="scroll" id="bySku"></div><div id="bySkuC"></div></div></section>
 <section class="card"><h2 data-en="Notes from stores">Ghi nhận từ cửa hàng</h2><div class="scroll" id="notes"></div></section>
 </div></main><div id="tip" role="status" hidden></div>
-<script src="config.js?v=5"></script><script src="lang.js?v=22"></script><script src="admin.js?v=22"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=23"></script><script src="admin.js?v=23"></script><script>
 const nf=n=>Math.round(n).toLocaleString(LOC()),vn=d=>d.split('-').reverse().join('/'),pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 let D,V;
 async function load(from,to){const j=await api({action:'admin',from,to});if(j.pgs[0]&&!('left' in j.pgs[0]))throw Error(OLD());D=j;setRate(j);
@@ -36,7 +38,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]'
 function tbl(h,rows,empty){return rows.length?`<table><thead><tr>${h.map(x=>`<th class="${x[1]||''}">${x[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${h[i][1]||''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<div class="note">${empty}</div>`}
 function group(rows,k){const m={};rows.forEach(r=>{const g=m[r[k]]=m[r[k]]||{k:r[k],r,sold:0,gross:0,target:0};g.sold+=+r.sold||0;g.gross+=+r.gross||0;g.target+=+r.target||0});return Object.values(m).sort((a,b)=>b.sold-a.sold)}
 const one=()=>D.from===D.to;
-function draw(){const tv=$('ty').value||'';$('ty').innerHTML=`<option value="">${P('Tất cả','All')}</option><option value="FT">Full-time</option><option value="PT">Part-time</option>`;$('ty').value=tv;
+function draw(){$('pq').hidden=!D.preq;$('pq').innerHTML=T(`PG báo ${D.preq} giá sai, đang chờ duyệt. Bấm để xem.`,`${D.preq} wrong price reports waiting. Tap to review.`);const tv=$('ty').value||'';$('ty').innerHTML=`<option value="">${P('Tất cả','All')}</option><option value="FT">Full-time</option><option value="PT">Part-time</option>`;$('ty').value=tv;
   const tm=Object.fromEntries(D.pgs.map(p=>[p.id,p.type])),ch=$('chain').value,all=D.rows.filter(r=>(!ch||r.chain===ch)&&(!tv||tm[r.id]===tv)),R=all.filter(r=>r.sku),sum=k=>R.reduce((a,r)=>a+(+r[k]||0),0);
   const got=new Set(D.rows.filter(r=>r.d===D.to).map(r=>r.id)),ex=D.pgs.filter(p=>p.exp!==false||got.has(p.id)),miss=ex.filter(p=>!got.has(p.id)&&(!tv||p.type===tv)),so0=D.pgs.filter(p=>p.exp===false&&!got.has(p.id)&&(!tv||p.type===tv)),off=D.rows.filter(r=>r.d===D.to&&r.att==='Off');
     const mil=ms;V={R,miss,off,mil,noP:R.filter(r=>r.gross==null).reduce((a,r)=>a+(+r.sold||0),0),sold:sum('sold'),gross:sum('gross'),priced:R.some(r=>r.gross!=null)};
@@ -92,6 +94,17 @@ $('csv').onclick=()=>dl(['d','id','pg','chain','store','sku','name','brand','sol
 $('from').onchange=$('to').onchange=()=>{if($('from').value&&$('to').value)go($('from').value,$('to').value)};$('chain').onchange=$('ty').onchange=draw;
 $('bT').onclick=()=>go(D.today,D.today);$('bY').onclick=()=>{const y=new Date(D.today+'T12:00:00Z');y.setUTCDate(y.getUTCDate()-1);const s=y.toISOString().slice(0,10);go(s,s)};$('bM').onclick=()=>go(D.today.slice(0,8)+'01',D.today);
 
-curOn=()=>{applyLang();if(D)draw()};window.onLang=()=>{if(D){$('chain').options[0].textContent=P('Tất cả','All');draw()}};
-window.shown=()=>{if(V)trend($('chain').value,$('ty').value)};applyLang();curBar();start(()=>load());
+curOn=()=>{applyLang();if(D)draw()};window.onLang=()=>{if(D){$('chain').options[0].textContent=P('Tất cả','All');draw()}drawR()};
+/* ---------- lịch đi làm trong ngày: ai, ca mấy giờ, cửa hàng nào ---------- */
+let R=null;const mn=t=>+t.slice(0,2)*60+ +t.slice(3,5),CD=()=>LANG==='en'?{OFF:'Off',AL:'Annual leave',UL:'Unpaid leave',SL:'Sick leave',H:'Holiday'}:{OFF:'Nghỉ',AL:'Phép',UL:'Nghỉ không lương',SL:'Nghỉ ốm',H:'Lễ'};
+async function rost(d){try{R=await api({action:'roster',date:d});drawR()}catch(e){$('rl').innerHTML=`<div class="note warn">${esc(E(e.message))}</div>`}}
+function drawR(){if(!R)return;$('rd').value=R.date;const nm=Object.fromEntries(R.stores.map(s=>[s[0],s])),on=R.list.filter(p=>p.on),td=R.date===R.today,past=R.date<R.today,C=[...new Set(R.stores.map(s=>s[2]))],hr=p=>p.rep&&p.rep.tin&&p.rep.tout?[[p.rep.tin,p.rep.tout]]:p.hours,all=on.flatMap(hr),a=Math.min(480,...all.map(h=>mn(h[0]))),z=Math.max(1200,...all.map(h=>mn(h[1]))),pc_=t=>Math.max(0,Math.min(100,(t-a)/(z-a)*100)),nw=mn(R.now);
+  const cov=new Set(on.flatMap(p=>p.stores)),no=R.stores.filter(s=>!cov.has(s[0])),cnt=C.map(c=>[c,on.filter(p=>p.stores.some(s=>nm[s]&&nm[s][2]===c)).length]).filter(x=>x[1]),off=R.list.filter(p=>!p.on&&p.code);
+  const st=p=>{const h=hr(p);if(p.rep)return['o',T('Đã gửi số','Reported')];if(past)return['w',T('Chưa có số','No report')];if(!td||!h.length)return['',''];return nw<mn(h[0][0])?['',T('Chưa tới giờ','Not started')]:nw<=mn(h[0][1])?['o',T('Trong giờ ca','In shift')]:['w',T('Hết ca, chưa có số','No report')]};
+  const row=p=>{const h=hr(p),s=st(p);return `<div class="rt"><div>${mlink('pg',p.id,p.name)}${TR(p)}<div class="s">${p.stores.map(x=>esc((nm[x]||[x,x])[1])).join(', ')}</div></div><div class="h">${h.length?h.map(x=>x.join('–')).join('<br>'):p.code?P('Ca ','Shift ','/')+esc(p.code):'–'}</div><div class="b">${h.map(x=>`<i style="left:${pc_(mn(x[0]))}%;width:${pc_(mn(x[1]))-pc_(mn(x[0]))}%"></i>`).join('')}${td?`<u style="left:${pc_(nw)}%"></u>`:''}</div><div class="st ${s[0]}">${s[1]}</div></div>`};
+  $('rl').innerHTML=(on.length?`<div class="note" style="margin-top:0"><b>${T(`${on.length} PG đi làm theo lịch`,`${on.length} PGs on shift`)}</b>: ${cnt.map(x=>esc(x[0])+' '+x[1]).join(', ')}${td?`. ${T('Vạch đỏ là bây giờ, ','Red line is now, ')}${R.now}`:''}</div>`:`<div class="note warn" style="margin-top:0">${R.has?T('Không có PG nào đi làm ngày này.','Nobody is on shift this day.'):T('Tháng này chưa có lịch. Up lịch ở trang Lịch làm việc.','No schedule for this month. Upload it on the Schedule page.')}</div>`)+
+   C.map(c=>{const l=on.filter(p=>nm[p.stores[0]]&&nm[p.stores[0]][2]===c).sort((x,y)=>x.stores[0]<y.stores[0]?-1:x.stores[0]>y.stores[0]?1:((hr(x)[0]||['99'])[0]<(hr(y)[0]||['99'])[0]?-1:1));return l.length?`<h3 class="rc">${esc(c)} (${l.length})</h3>${l.map(row).join('')}`:''}).join('')+
+   (no.length&&(R.has||on.length)?`<div class="note warn"><b>${T('Cửa hàng không có PG','Stores with nobody')}</b>: ${no.map(s=>esc(s[1])).join(', ')}</div>`:'')+(off.length?`<div class="note"><b>${T('Nghỉ','Off')}</b>: ${off.map(p=>esc(p.name)+(p.code!=='OFF'?' ('+(CD()[p.code]||esc(p.code))+')':'')).join(', ')}</div>`:'')}
+const rmv=n=>{const d=new Date(($('rd').value||D.today)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);rost(d.toISOString().slice(0,10))};$('rp').onclick=()=>rmv(-1);$('rn').onclick=()=>rmv(1);$('rd').onchange=()=>{if($('rd').value)rost($('rd').value)};
+window.shown=()=>{if(V)trend($('chain').value,$('ty').value);if(!R)rost()};applyLang();curBar();start(()=>load());
 </script></body></html>
