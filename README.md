@@ -46,7 +46,7 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 ## Hàng tặng FOC (`foc.html`)
 - PG Lead chọn hàng tặng trong Master SKU (tab Master Data, cột SKU Code), chọn sản phẩm bán kèm, tỷ lệ mua tặng, lời dặn và nhập số lượng từng cửa hàng. Một lần gửi được nhiều món, mỗi món nhập theo thùng hoặc sản phẩm lẻ. Số sản phẩm mỗi thùng đọc từ tên SKU, ví dụ (48 Bags/Carton), sửa được và được nhớ lại. Tồn luôn tính theo sản phẩm lẻ. PG thấy thông báo khi mở trang nhập số, đếm rồi xác nhận số thực nhận, lúc đó mới cộng vào tồn FOC.
 - Mỗi ngày đi làm PG phải ghi số đã tặng (không tặng thì ghi 0), tồn tự trừ. Còn bằng hoặc dưới mức báo gần hết thì PG và PG Lead đều thấy.
-- Kiểm tồn FOC là đợt riêng, không dính tới kiểm hàng bán. FOC không tính vào doanh thu và tồn SKU.
+- Kiểm tồn FOC là đợt riêng, không dính tới kiểm hàng bán. PG Lead chỉ mở đợt. PG thấy toàn bộ SKU trong Master Data, ghi món nào thì món đó tự vào danh sách hàng tặng của cửa hàng. Lần đếm đầu là tồn ban đầu, các lần sau so với sổ. Đếm lại trong cùng đợt thì thay số cũ. FOC không tính vào doanh thu và tồn SKU.
 - Lưu ở các tab FOC Items, FOC Shipments, FOC Usage, FOC Counts.
 
 ## PG báo giá sai
