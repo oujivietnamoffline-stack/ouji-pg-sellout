@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG Lead: báo cáo sell out</title><link rel="stylesheet" href="app.css?v=25"></head><body>
+<title>PG Lead: báo cáo sell out</title><link rel="stylesheet" href="app.css?v=26"></head><body>
 <header data-nav><h1 data-en="PG Lead: sell-out report">PG Lead: báo cáo sell out</h1><p id="who" data-en="Enter the admin code">Nhập mã admin để xem</p><div class="lang"><button type="button" data-lang="both">VI + EN</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div></header>
 <main class="wide"><div class="err" id="err" role="alert" hidden></div>
 <div id="app" data-app hidden>
@@ -21,7 +21,7 @@
 <section class="card"><h2 data-en="By SKU">Theo SKU</h2><div class="tc"><div class="scroll" id="bySku"></div><div id="bySkuC"></div></div></section>
 <section class="card"><h2 data-en="Notes from stores">Ghi nhận từ cửa hàng</h2><div class="scroll" id="notes"></div></section>
 </div></main><div id="tip" role="status" hidden></div>
-<script src="config.js?v=5"></script><script src="lang.js?v=25"></script><script src="admin.js?v=25"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=26"></script><script src="admin.js?v=26"></script><script>
 const nf=n=>Math.round(n).toLocaleString(LOC()),vn=d=>d.split('-').reverse().join('/'),pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 let D,V;
 async function load(from,to){const j=await api({action:'admin',from,to});if(j.pgs[0]&&!('left' in j.pgs[0]))throw Error(OLD());D=j;setRate(j);
