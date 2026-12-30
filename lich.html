@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG Lead: lịch làm việc</title><link rel="stylesheet" href="app.css?v=24"></head><body>
+<title>PG Lead: lịch làm việc</title><link rel="stylesheet" href="app.css?v=25"></head><body>
 <header data-nav><h1 data-en="Work schedule">Lịch làm việc của PG</h1><p data-en="By Excel file only, PG Lead only">Chỉ cập nhật bằng file Excel, chỉ PG Lead</p><div class="lang"><button type="button" data-lang="both">VI + EN</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div></header>
 <main class="wide"><div class="err" id="err" role="alert" hidden></div><div id="app" data-app hidden>
 <section class="card"><h2 class="step" data-s="1"><span data-en="Choose the month to schedule">Chọn tháng cần xếp lịch</span></h2><select id="mo" aria-label="Tháng" style="max-width:260px"></select></section>
@@ -9,7 +9,7 @@
 <section class="card"><h2 class="step" data-s="3"><span data-en="Upload the completed file">Up file đã điền</span></h2><label><span data-en="Excel file (.xlsx)">File Excel (.xlsx)</span><input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><div id="pv"></div><div class="note" id="done" hidden></div></section>
 <section class="card"><h2 id="th"></h2><div class="scroll sc" id="t"></div></section>
 </div></main>
-<script src="config.js?v=5"></script><script src="lang.js?v=24"></script><script src="admin.js?v=24"></script><script src="xl.js?v=24"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=25"></script><script src="admin.js?v=25"></script><script src="xl.js?v=25"></script><script>
 const mv=m=>m.split('-').reverse().join('/'),add=(m,n)=>{const d=new Date(m+'-15T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7)},last=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate(),dow=(m,d)=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5)-1,d)).getUTCDay(),W=['CN','T2','T3','T4','T5','T6','T7'],isW=c=>/^\d/.test(c||'');let D,ST=null;
 async function load(month){D=await api({action:'schview',month});draw()}
 const tb=(l,m,old)=>{const n=last(m),t=D.today.slice(0,7)===m?+D.today.slice(8):0;return `<table><thead><tr><th>PG</th>${Array.from({length:n},(_,i)=>`<th class="${dow(m,i+1)%6?'':'w'}${t===i+1?' t':''}">${W[dow(m,i+1)]}<br>${i+1}</th>`).join('')}<th>${T('Ngày công','Days')}</th></tr></thead><tbody>${l.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span style="color:var(--mute)">${esc(p.store)}</span></td>${Array.from({length:n},(_,i)=>{const c=p.c[i]||'',o=old&&old[p.id]?old[p.id][i]||'':c;return `<td class="${dow(m,i+1)%6?'':'w '}${isW(c)?'':'o '}${t===i+1?'t':''}"${o!==c?' style="background:var(--warnbg);font-weight:700"':''}>${esc(c)}</td>`}).join('')}<td><b>${p.c.filter(isW).length}</b></td></tr>`).join('')}</tbody></table>`};
