@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG Lead: báo cáo sell out</title><link rel="stylesheet" href="app.css?v=23"></head><body>
+<title>PG Lead: báo cáo sell out</title><link rel="stylesheet" href="app.css?v=24"></head><body>
 <header data-nav><h1 data-en="PG Lead: sell-out report">PG Lead: báo cáo sell out</h1><p id="who" data-en="Enter the admin code">Nhập mã admin để xem</p><div class="lang"><button type="button" data-lang="both">VI + EN</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div></header>
 <main class="wide"><div class="err" id="err" role="alert" hidden></div>
 <div id="app" data-app hidden>
 <section class="card tools"><label><span data-en="From">Từ ngày</span><input type="date" id="from"></label><label><span data-en="To">Đến ngày</span><input type="date" id="to"></label>
 <label><span data-en="Account">Chuỗi</span><select id="chain"></select></label><label><span data-en="PG type">Loại PG</span><select id="ty"></select></label><button id="bT"><span data-en="Today">Hôm nay</span></button><button id="bY"><span data-en="Yesterday">Hôm qua</span></button><button id="bM"><span data-en="Month to date">Từ đầu tháng</span></button></section>
 <a class="note warn" id="pq" href="duyetgia.html" style="display:block;font-weight:600;margin:0 0 12px" hidden></a>
+<a class="note warn" id="fq" href="foc.html" style="display:block;font-weight:600;margin:0 0 12px" hidden></a>
 <section class="card" id="dq" hidden></section>
 <div class="cur" id="cur"></div>
 <div class="kpis" id="kpi"></div>
@@ -20,7 +21,7 @@
 <section class="card"><h2 data-en="By SKU">Theo SKU</h2><div class="tc"><div class="scroll" id="bySku"></div><div id="bySkuC"></div></div></section>
 <section class="card"><h2 data-en="Notes from stores">Ghi nhận từ cửa hàng</h2><div class="scroll" id="notes"></div></section>
 </div></main><div id="tip" role="status" hidden></div>
-<script src="config.js?v=5"></script><script src="lang.js?v=23"></script><script src="admin.js?v=23"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=24"></script><script src="admin.js?v=24"></script><script>
 const nf=n=>Math.round(n).toLocaleString(LOC()),vn=d=>d.split('-').reverse().join('/'),pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 let D,V;
 async function load(from,to){const j=await api({action:'admin',from,to});if(j.pgs[0]&&!('left' in j.pgs[0]))throw Error(OLD());D=j;setRate(j);
@@ -38,7 +39,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]'
 function tbl(h,rows,empty){return rows.length?`<table><thead><tr>${h.map(x=>`<th class="${x[1]||''}">${x[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${h[i][1]||''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<div class="note">${empty}</div>`}
 function group(rows,k){const m={};rows.forEach(r=>{const g=m[r[k]]=m[r[k]]||{k:r[k],r,sold:0,gross:0,target:0};g.sold+=+r.sold||0;g.gross+=+r.gross||0;g.target+=+r.target||0});return Object.values(m).sort((a,b)=>b.sold-a.sold)}
 const one=()=>D.from===D.to;
-function draw(){$('pq').hidden=!D.preq;$('pq').innerHTML=T(`PG báo ${D.preq} giá sai, đang chờ duyệt. Bấm để xem.`,`${D.preq} wrong price reports waiting. Tap to review.`);const tv=$('ty').value||'';$('ty').innerHTML=`<option value="">${P('Tất cả','All')}</option><option value="FT">Full-time</option><option value="PT">Part-time</option>`;$('ty').value=tv;
+function draw(){const fo=D.foc||{low:0,wait:0};$('fq').hidden=!(fo.low+fo.wait);$('fq').innerHTML=T(`Hàng tặng FOC: ${[fo.low&&fo.low+' chỗ gần hết',fo.wait&&fo.wait+' lô PG chưa xác nhận nhận'].filter(Boolean).join(', ')}. Bấm để xem.`,`Free gifts: ${[fo.low&&fo.low+' running low',fo.wait&&fo.wait+' not confirmed'].filter(Boolean).join(', ')}. Tap to view.`);$('pq').hidden=!D.preq;$('pq').innerHTML=T(`PG báo ${D.preq} giá sai, đang chờ duyệt. Bấm để xem.`,`${D.preq} wrong price reports waiting. Tap to review.`);const tv=$('ty').value||'';$('ty').innerHTML=`<option value="">${P('Tất cả','All')}</option><option value="FT">Full-time</option><option value="PT">Part-time</option>`;$('ty').value=tv;
   const tm=Object.fromEntries(D.pgs.map(p=>[p.id,p.type])),ch=$('chain').value,all=D.rows.filter(r=>(!ch||r.chain===ch)&&(!tv||tm[r.id]===tv)),R=all.filter(r=>r.sku),sum=k=>R.reduce((a,r)=>a+(+r[k]||0),0);
   const got=new Set(D.rows.filter(r=>r.d===D.to).map(r=>r.id)),ex=D.pgs.filter(p=>p.exp!==false||got.has(p.id)),miss=ex.filter(p=>!got.has(p.id)&&(!tv||p.type===tv)),so0=D.pgs.filter(p=>p.exp===false&&!got.has(p.id)&&(!tv||p.type===tv)),off=D.rows.filter(r=>r.d===D.to&&r.att==='Off');
     const mil=ms;V={R,miss,off,mil,noP:R.filter(r=>r.gross==null).reduce((a,r)=>a+(+r.sold||0),0),sold:sum('sold'),gross:sum('gross'),priced:R.some(r=>r.gross!=null)};

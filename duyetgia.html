@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG Lead: duyệt giá</title><link rel="stylesheet" href="app.css?v=23"><style>
+<title>PG Lead: duyệt giá</title><link rel="stylesheet" href="app.css?v=24"><style>
 main.wide{max-width:900px}.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.cmp>div{border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px;min-width:0}.cmp span{display:block;font-size:13px;color:var(--mute)}.cmp b{font-size:20px;font-variant-numeric:tabular-nums}
 .ph img{cursor:zoom-in}.pz:disabled{opacity:1}.pz em{display:grid;place-items:center;width:92px;height:92px;border:1px solid var(--line);border-radius:8px;font:12px system-ui;color:var(--mute);background:var(--bg);padding:6px;text-align:center}
 h3{font-size:15px;margin:16px 0 4px}.ans{padding:10px 0;border-top:1px solid var(--line);font-size:14px}#zi{display:block;width:100%;border-radius:8px}#zm{width:min(96vw,900px)}
@@ -10,7 +10,7 @@ h3{font-size:15px;margin:16px 0 4px}.ans{padding:10px 0;border-top:1px solid var
 <div id="w"></div><section class="card"><h2 data-en="Decided">Đã xử lý</h2><div id="dn"></div></section></div></main>
 <dialog id="zm" aria-label="Ảnh kệ"><img id="zi" alt="Ảnh bảng giá trên kệ"><button type="button" id="zx" style="margin-top:10px;width:100%"><span data-en="Close">Đóng</span></button></dialog>
 <dialog id="dg"><form id="df" novalidate></form></dialog>
-<script src="config.js?v=5"></script><script src="lang.js?v=23"></script><script src="admin.js?v=23"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=24"></script><script src="admin.js?v=24"></script><script>
 const nf=n=>Math.round(n).toLocaleString(LOC()),dm=d=>d.split('-').reverse().slice(0,2).join('/'),at=a=>a.slice(11,16)+' '+dm(a.slice(0,10)),L=(v,e)=>T(v,e);let D,IMG={},Q=Promise.resolve(),job=null;
 const deal=(d,e)=>({'1+1':T('mua 1 tặng 1','buy 1 get 1'),'2+1':T('mua 2 tặng 1','buy 2 get 1'),'3+1':T('mua 3 tặng 1','buy 3 get 1'),other:T('khuyến mãi khác, xem ghi chú','other offer, see note')}[d]||''),rng=x=>`${dm(x.from)} ${x.to?'→ '+dm(x.to):T('trở đi (kệ không ghi ngày kết thúc)','onwards (no end date on shelf)')}`;
 async function load(){D=await api({action:'pricereqs'});draw()}

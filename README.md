@@ -43,6 +43,12 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Cửa hàng có giá riêng được ưu tiên hơn giá chuỗi.
 - Giá là giá net. Doanh thu = số lượng PG nhập (gồm hàng tặng) x giá của đúng ngày bán. Sửa giá quá khứ thì doanh thu tính lại, trừ các dòng đã nhập từ file cũ (Imported).
 
+## Hàng tặng FOC (`foc.html`)
+- PG Lead nhập hàng tặng, sản phẩm bán kèm, tỷ lệ mua tặng, lời dặn và số lượng từng cửa hàng. PG thấy thông báo khi mở trang nhập số, đếm rồi xác nhận số thực nhận, lúc đó mới cộng vào tồn FOC.
+- Mỗi ngày đi làm PG phải ghi số đã tặng (không tặng thì ghi 0), tồn tự trừ. Còn bằng hoặc dưới mức báo gần hết thì PG và PG Lead đều thấy.
+- Kiểm tồn FOC là đợt riêng, không dính tới kiểm hàng bán. FOC không tính vào doanh thu và tồn SKU.
+- Lưu ở các tab FOC Items, FOC Shipments, FOC Usage, FOC Counts.
+
 ## PG báo giá sai
 - PG thấy giá bán ở từng sản phẩm khi nhập số. Bấm Báo giá sai: ghi giá trên kệ, khuyến mãi, từ ngày đến ngày và chụp ảnh kệ (bắt buộc). Mua 1 tặng 1 tự chia đôi.
 - PG Lead xem ở `duyetgia.html`, có thể nhờ cửa hàng khác cùng chuỗi chụp ảnh kiểm tra, rồi duyệt cho cả chuỗi hoặc từng cửa hàng, hoặc từ chối. Giá chỉ đổi sau khi duyệt, doanh thu trong khoảng ngày đó tự tính lại.

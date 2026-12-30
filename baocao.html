@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Báo cáo sell out ngày</title><link rel="stylesheet" href="app.css?v=23"><style>
+<title>Báo cáo sell out ngày</title><link rel="stylesheet" href="app.css?v=24"><style>
 main{max-width:640px;padding:10px 8px 40px}#rp{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
 .hd{background:var(--main);color:#fff;padding:9px 10px}.hd b{font-size:17px;display:block}.hd span{font-size:13px}
 .k{display:grid;grid-template-columns:repeat(4,1fr)}.k div{padding:6px 3px 5px;text-align:center;border-bottom:1px solid var(--line)}.k div:not(:nth-child(4n+1)){border-left:1px solid var(--line)}.k div>span{display:block;font-size:12px;line-height:1.25;color:var(--mute)}.k b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -21,7 +21,7 @@ main{max-width:640px;padding:10px 8px 40px}#rp{background:#fff;border:1px solid 
 <a class="note warn" id="wq" href="admin.html" style="display:block;font-weight:600;margin:0 0 12px" hidden></a>
 <section id="rp"></section></div>
 </main><dialog id="dg" aria-label="Ảnh báo cáo"><img id="im" alt="Ảnh báo cáo sell out"><p class="hp" style="margin:8px 0">Trên điện thoại có thể giữ vào ảnh để lưu.</p><div class="tools"><button type="button" class="on" id="sh">Chia sẻ</button><button type="button" id="sv">Tải ảnh</button><button type="button" id="cl">Đóng</button></div></dialog>
-<script src="config.js?v=5"></script><script>let EN=false;try{EN=localStorage.getItem('pg_lang')==='en'}catch(e){}</script><script src="admin.js?v=23"></script><script src="xl.js?v=23"></script><script>
+<script src="config.js?v=5"></script><script>let EN=false;try{EN=localStorage.getItem('pg_lang')==='en'}catch(e){}</script><script src="admin.js?v=24"></script><script src="xl.js?v=24"></script><script>
 let D,V;
 const T=(v,e)=>EN?e:v,nf=n=>fx(Math.round(n)||0,0,0),mil=n=>ms(n,1),tm=n=>usd()?ms(n):fx(n/1e6,0,0),un=()=>usd()?'USD':T('triệu đồng','VND million'),u1=()=>usd()?'USD':T('tr','M'),pc=(a,b)=>b?Math.round(a/b*100):null,dm=d=>d.slice(8)+'/'+d.slice(5,7),wd=d=>T(['CN','T2','T3','T4','T5','T6','T7'],['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])[new Date(d+'T12:00:00Z').getUTCDay()];
 const short=s=>s.replace('Co.opXtra','Co.op').replace('Nguyen Van Linh','NV Linh').replace('Phan Huy Ich','PH Ich').replace('Ta Quang Buu','TQ Buu').replace(' Mall',''),sku=s=>s.replace(/\s*[（(][^（()）]*(carton)[^（()）]*[)）]\s*/gi,'').replace(/\s+/g,' ').trim();
