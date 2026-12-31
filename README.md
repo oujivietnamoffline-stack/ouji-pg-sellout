@@ -95,4 +95,5 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Số siêu thị ở tab Retailer Data. Siêu thị bán cả lúc PG không có ca, nên chỉ phần PG khai cao hơn siêu thị mới bất thường.
 
 ## Đề xuất đặt hàng (kho.html)
+- Tồn, số bán, PO luôn lưu theo số lẻ (chai, túi, hộp). Số lẻ trong 1 thùng lấy ở cột Packing Size của Master Data, sửa trong Sheet là web nhận ngay. Trang kiểm kho và kiểm chéo nhập được thùng và lẻ, máy chủ tự đổi, mọi lần gửi đều có bảng xác nhận.
 - Đề xuất = bán TB/ngày × (ngày giao + ngày đủ bán) − tồn − đang giao, làm tròn lên thùng.

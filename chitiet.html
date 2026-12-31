@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Chi tiết bán hàng</title><link rel="stylesheet" href="app.css?v=30"></head><body>
+<title>Chi tiết bán hàng</title><link rel="stylesheet" href="app.css?v=31"></head><body>
 <header data-nav><h1 id="h1">Chi tiết bán hàng</h1><p id="who"></p><div class="lang"><button type="button" data-lang="both">VI + EN</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div></header>
 <main class="wide"><div class="err" id="err" role="alert" hidden></div><div id="app" data-app hidden>
 <section class="card"><div class="tools sm"><button type="button" data-r="day"><span data-en="Today">Hôm nay</span></button><button type="button" data-r="yes"><span data-en="Yesterday">Hôm qua</span></button><button type="button" data-r="w"><span data-en="Last 7 days">7 ngày</span></button><button type="button" data-r="m"><span data-en="This month">Tháng này</span></button><button type="button" data-r="pm"><span data-en="Last month">Tháng trước</span></button><button type="button" data-r="all"><span data-en="All">Tất cả</span></button></div>
@@ -13,7 +13,7 @@
 <section class="card"><h2 data-en="By product">Theo sản phẩm</h2><div class="scroll" id="sk"></div></section>
 <section class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px"><h2 style="margin:0" data-en="Day by day">Chi tiết từng ngày</h2><button type="button" id="ex" style="min-height:38px;padding:5px 12px;font-size:14px"></button></div><p class="hp" style="margin:0 0 8px" data-en="Tap a day to see each product sold.">Bấm vào từng ngày để xem bán sản phẩm nào, bao nhiêu.</p><div id="dl"></div></section>
 </div></main><div id="tip" role="status" hidden></div>
-<script src="config.js?v=5"></script><script src="lang.js?v=30"></script><script src="admin.js?v=30"></script><script src="xl.js?v=30"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=31"></script><script src="admin.js?v=31"></script><script src="xl.js?v=31"></script><script>
 const nf=n=>Math.round(n).toLocaleString(LOC()),mil=n=>ms(n),vn=d=>d.split('-').reverse().join('/'),dm=d=>vn(d).slice(0,5),pc=(a,b)=>b?Math.round(a/b*100)+'%':'–',add=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)},
  wd=d=>(LANG==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['CN','T2','T3','T4','T5','T6','T7'])[new Date(d+'T12:00:00Z').getUTCDay()];
 const U=new URLSearchParams(location.search),type=U.get('pg')?'pg':'store',id=U.get('pg')||U.get('store')||'';let D,R=[],open=false;
