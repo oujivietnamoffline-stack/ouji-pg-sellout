@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG Lead: target và ngày công</title><link rel="stylesheet" href="app.css?v=34"></head><body>
+<title>PG Lead: target và ngày công</title><link rel="stylesheet" href="app.css?v=35"></head><body>
 <header data-nav><h1 data-en="Monthly targets and work days">Target tháng và ngày công</h1><p data-en="PG Lead only">Chỉ dành cho PG Lead</p><div class="lang"><button type="button" data-lang="both">VI + EN</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div></header>
 <main class="wide"><div class="err" id="err" role="alert" hidden></div>
 <form id="app" data-app hidden novalidate><section class="card"><div class="tools"><button type="button" id="mp" aria-label="Tháng trước">←</button><label><span data-en="Month">Tháng</span><select id="mo"></select></label><button type="button" id="mn" aria-label="Tháng sau">→</button><button type="button" id="cp"><span data-en="Copy previous month">Chép từ tháng trước</span></button></div>
 <div class="note" data-en="Work days are the days each PG works in the month. Full-time defaults to 26. The minimum per day is based on the days left.">Ngày công là số ngày PG đi làm trong tháng. Full-time để trống được tính 26 ngày. Mức bán tối thiểu mỗi ngày chia theo số ngày công còn lại.</div><div class="note" id="done" hidden></div></section>
 <section class="card"><div class="scroll" id="t"></div></section><div class="bar"><div><p id="sum"></p><button class="pri" id="send"><span data-en="Save">Lưu</span></button></div></div></form></main>
-<script src="config.js?v=5"></script><script src="lang.js?v=34"></script><script src="admin.js?v=34"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=35"></script><script src="admin.js?v=35"></script><script>
 const nf=n=>Number(n).toLocaleString(LOC()),mv=m=>m.split('-').reverse().join('/');
 let D,V={},dirty=false;
 const add=(m,n)=>{const d=new Date(m+'-15T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7)};

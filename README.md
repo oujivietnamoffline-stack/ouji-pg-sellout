@@ -104,6 +104,6 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - `dot.js`, dùng ở kho.html và foc.html: chọn cả chuỗi hoặc từng cửa hàng, cho hàng bán, FOC hoặc cả hai.
 
 ## Đổi tên chuỗi và chuẩn hoá tên (`quanly.html`, `sach.js`)
-- Tab **Chuỗi** > Đổi tên chuỗi: sửa nhiều chuỗi 1 lần, xem trước rồi mới lưu. Tên mới được ghi vào mọi tab (số bán, giá, khuyến mãi, giờ ca, danh mục SKU...). Mã cửa hàng giữ nguyên.
-- Tab **Chuẩn hoá tên**: dò các tên viết lệch hoa thường, khoảng trắng, dấu ngoặc rồi đưa về 1 kiểu. Tên cũ và mới ghi ở tab `Data Clean Log`.
+- Tab **Chuỗi** > Sửa: tên và giờ ca của 1 chuỗi. Đổi tên nhiều chuỗi: sửa nhiều chuỗi 1 lần, xem trước rồi mới lưu. Tên mới được ghi vào mọi tab (số bán, giá, khuyến mãi, giờ ca, danh mục SKU...). Mã cửa hàng giữ nguyên.
+- Tab **Chuẩn hoá tên**: dò các tên viết lệch hoa thường, khoảng trắng, dấu ngoặc rồi đưa về 1 kiểu, tên nào cũng gõ lại theo ý được. Tên cũ và mới ghi ở tab `Data Clean Log`.
 - Chỉ sửa chữ, không đụng số lượng, giá, ngày, mã, PIN.
