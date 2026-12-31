@@ -1,10 +1,32 @@
-// Ngôn ngữ cho trang PG Lead: both = song ngữ, vi = tiếng Việt, en = English
-let LANG = 'both';
-try { LANG = localStorage.getItem('pg_lang') || 'both'; } catch (e) {}
+// Ngôn ngữ dùng chung cho MỌI trang, cả PG và PG Lead: both = song ngữ, vi = tiếng Việt, en = English.
+// Chọn ở trang nào thì mọi trang khác theo. Chưa chọn bao giờ: trang PG Lead mở song ngữ, trang PG mở tiếng Việt
+const LEAD_ = document.body.classList.contains('lead');
+const rdLang = () => { try { const v = localStorage.getItem('pg_lang'); if (/^(both|vi|en)$/.test(v || '')) return v; } catch (e) {} return LEAD_ ? 'both' : 'vi'; };
+let LANG = rdLang();
 const cu = s => typeof usd === 'function' && usd() ? String(s).replace(/\((triệu đồng|VND million|đ|VND|tr|M)\)/g, '(USD)') : s; // đổi đơn vị trong tiêu đề khi xem USD
-const T = (vi, en) => cu(T_(vi, en)), T_ = (vi, en) => LANG === 'vi' ? vi : LANG === 'en' ? en : vi + ' <i class="en">' + en + '</i>';            // dùng trong HTML
-const P = (vi, en, sep) => LANG === 'vi' ? vi : LANG === 'en' ? en : vi + (sep || ' / ') + en;                       // dùng trong chữ thuần
-const LOC = () => LANG === 'en' ? 'en-US' : 'vi-VN', MIL = () => typeof usd === 'function' && usd() ? 'USD' : LANG === 'en' ? 'M' : 'tr';
+/* Câu tiếng Anh có số thì viết dưới dạng hàm: T(`bán ${n(x)}`, () => `sold ${n(x)}`), để ở chế độ song ngữ nửa tiếng Anh có số kiểu Anh (11.2M) còn nửa tiếng Việt giữ kiểu Việt (11,2 tr) */
+let NL = '';
+const lz = e => { if (typeof e !== 'function') return e; const o = NL; NL = 'en'; try { return e(); } finally { NL = o; } }, en_ = () => (NL || LANG) === 'en';
+/* 1 stores thành 1 store: số 1 đứng trước danh từ số nhiều thì tự bỏ s */
+const SG = 'stores gifts units days PGs SKUs prices rows shipments photos requests weeks chains accounts items products counts reports cartons bags bottles tubs people months stock-ins entries boxes'.split(' ');
+const sg_ = s => typeof s === 'string' && /(^|[^\d.,:\/])1[ <]/.test(s) ? s.replace(/(^|[^\d.,:\/\u00a0])1((?:<\/b>)?[ \u00a0](?:(?:active|sales|open|new|missing|other|more|wrong|low|late) )?)([A-Za-z-]+)/g, (m, a, b, w) => SG.includes(w) ? a + '1' + b + (w === 'people' ? 'person' : w === 'entries' ? 'entry' : w === 'boxes' ? 'box' : w.slice(0, -1)) : m) : s;
+const T = (vi, en) => cu(T_(vi, en)), T_ = (vi, en) => LANG === 'vi' || vi === en ? vi : (en = sg_(lz(en)), LANG === 'en' ? en : vi + ' <i class="en">' + en + '</i>'); // dùng trong HTML
+const P = (vi, en, sep) => LANG === 'vi' || vi === en ? vi : (en = sg_(lz(en)), LANG === 'en' ? en : vi + (sep || ' / ') + en); // dùng trong chữ thuần
+const O_ = (vi, en) => LANG === 'both' && innerWidth < 700 ? vi : P(vi, en); // chữ trong ô chọn: màn hình hẹp thì chỉ hiện 1 thứ tiếng cho khỏi bị cắt
+const inL = (l, f) => { const o = LANG; LANG = l; try { return f(); } finally { LANG = o; } }; // chạy f như đang xem ngôn ngữ l
+const LOC = () => en_() ? 'en-US' : 'vi-VN', MIL = () => typeof usd === 'function' && usd() ? 'USD' : en_() ? 'M' : 'tr';
+/* Loại hàng trong Master Data viết tiếng Việt. Bản EN đổi sang tiếng Anh, song ngữ thì giữ tiếng Việt vì tên sản phẩm đã là tiếng Anh */
+const TYE = [['Viên giặt xả', 'Laundry capsules'], ['Nước giặt đồ lót', 'Lingerie wash'], ['Nước vệ sinh máy giặt', 'Washer cleaner'], ['Nước giặt', 'Laundry detergent'], ['Nước xả vải', 'Fabric softener'], ['Hạt xả vải', 'Scent booster'], ['Giấy thơm quần áo', 'Dryer sheets'], ['Xịt thơm vải', 'Fabric spray'], ['Xịt vải', 'Fabric spray'], ['Viên tẩy bồn cầu', 'Toilet cleaner'], ['Sáp thơm phòng', 'Room gel'], [' chống mạt bụi', ', anti-dust mite'], [' kháng khuẩn', ', antibacterial'], [' khử mùi', ', odor remover'], [' giữ màu', ', color care'], [' phơi trong nhà', ', indoor drying'], [' đậm đặc', ', concentrated'], [' máy cửa trước', ', front load'], [' máy cửa trên', ', top load']];
+const UNE = {chai: ['bottle', 'bottles'], 'túi': ['bag', 'bags'], 'hộp': ['box', 'boxes'], 'hũ': ['tub', 'tubs'], 'sản phẩm': ['unit', 'units']};
+const vi_ = v => { v = String(v || ''); if (en_()) { TYE.forEach(x => { v = v.split(x[0]).join(x[1]); }); v = v.replace(/ · (chai|túi|hộp|hũ)$/, (_, u) => ', ' + UNE[u][0]); } return v.replace(/ · /g, ', '); };
+/* Đơn vị lẻ theo ngôn ngữ đang xem, dùng trong chữ thuần: 5 túi, 5 bags */
+const un_ = u => !en_() ? u : UNE[u] ? UNE[u][1] : /^(bottles|bags|boxes|tubs)$/.test(u) ? u : 'units';
+/* Kết quả duyệt máy chủ lưu bằng tiếng Việt, xem EN thì đổi câu */
+const dec_=s=>{const m=en_()&&/^([\d.]+) đ, từ (\S+) (?:đến (\S+)|trở đi), (.*)$/.exec(s);return m?`${m[1].replace(/\./g,',')} VND, ${m[3]?`${m[2]} to ${m[3]}`:`from ${m[2]}`}, ${m[4].replace(/^cả chuỗi (.*)$/,'all $1 stores')}`:s};
+/* Bỏ phần (12 Bottles/Carton) trong tên SKU cho gọn */
+const sku_ = n => String(n || '').replace(/\s*[（(][^（()）]*(?:carton|ctn)[^（()）]*[)）]\s*/gi, ' ').replace(/\s+/g, ' ').trim();
+/* Ghi chú sửa số máy chủ lưu bằng tiếng Việt: đổi ngày cho dễ đọc, xem EN thì đổi câu */
+const fxn_ = s => { s = String(s || '').replace(/(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)/g, '$4 $3/$2'); return !en_() ? s : s.replace(/Sửa (\S+) thành ([\d.,]+)(?: lúc ([\d:]+ [\d/]+))?/g, (m, a, b, c) => `Changed ${a} to ${b}` + (c ? ' at ' + c : '')).replace(/^Duyệt đúng số PG báo/, 'Approved as reported').replace(/^Duyệt ([\d.,]+), PG báo ([\d.,]+)/, 'Approved $1, PG reported $2'); };
 const ERR = [
   [/^Yêu cầu này đã được xử lý/, 'This request was already handled or replaced by a newer one. Reload the page.'], [/^Yêu cầu bị hỏng/, 'The request data is damaged. Ask the PG to send it again.'], [/^Không tìm thấy PG này/, 'PG not found'],
   [/^Không có cửa hàng này: (.*)/, 'Store not found: $1'], [/^Chưa chọn PG hay/, 'Choose PG or Sales Trainee'], [/^Chưa chọn Full/, 'Choose Full-time or Part-time'], [/^Chưa có ngày bắt đầu/, 'Enter the start date'], [/^Ngày bắt đầu không/, 'Invalid start date'], [/^File chưa có tài khoản/, 'No accounts in the file'], [/^Danh mục phải có/, 'The list needs at least 1 SKU'],
@@ -20,18 +42,56 @@ const ERR = [
   [/^Chưa cấu hình API_URL/, 'API_URL is missing in config.js'], [/^Mã hoặc PIN không đúng/, 'Wrong admin code'],
   [/^Sai quá nhiều lần/, 'Too many wrong attempts. Try again in 10 minutes.'], [/^Yêu cầu không hợp lệ/, 'Unknown request. Apps Script is running an old version: deploy a New version.'],
   [/^Thiếu tab (.*)/, 'Missing sheet tab: $1. Run setup in Apps Script.'], [/^SKU không có trong Master Data: (.*)/, 'SKU not in Master Data: $1'],
-  [/^Giá không hợp lệ: (.*)/, 'Invalid price: $1'], [/^Khoảng ngày không hợp lệ/, 'Invalid date range'], [/^Không có (account|cửa hàng) này/, 'Account or store not found'], [/^Target không hợp lệ: (.*)/, 'Invalid target: $1'], [/^Số ngày công phải từ 1 đến 31: (.*)/, 'Work days must be 1 to 31: $1'], [/^Tháng không hợp lệ/, 'Invalid month'], [/^Số PO này đã có ở cửa hàng: (.*)/, 'This PO number already exists for the store: $1'], [/^PO này đã được cập nhật/, 'This PO was already updated. Reload the page.'], [/^Ngày giao dự kiến/, 'Expected delivery must be on or after the order date'], [/^Số lượng mua hoặc tặng/, 'Invalid buy or get quantity'], [/^Không tìm thấy khuyến mãi/, 'Promotion not found'], [/^Chưa nhập số nào/, 'No quantities entered'], [/^Số không hợp lệ: (.*)/, 'Invalid number: $1'], [/^Không tìm thấy dòng này/, 'Entry not found. Reload the page and try again.'], [/^Không tìm thấy dòng giá/, 'Price entry not found'], [/^Ngày không hợp lệ/, 'Invalid date'], [/^Ngày kết thúc/, 'End date must be after the start date']
+  [/^Giá không hợp lệ: (.*)/, 'Invalid price: $1'], [/^Khoảng ngày không hợp lệ/, 'Invalid date range'], [/^Không có (account|cửa hàng) này/, 'Account or store not found'], [/^Target không hợp lệ: (.*)/, 'Invalid target: $1'], [/^Số ngày công phải từ 1 đến 31: (.*)/, 'Work days must be 1 to 31: $1'], [/^Tháng không hợp lệ/, 'Invalid month'], [/^Số PO này đã có ở cửa hàng: (.*)/, 'This PO number already exists for the store: $1'], [/^PO này đã được cập nhật/, 'This PO was already updated. Reload the page.'], [/^Ngày giao dự kiến/, 'Expected delivery must be on or after the order date'], [/^Số lượng mua hoặc tặng/, 'Invalid buy or get quantity'], [/^Không tìm thấy khuyến mãi/, 'Promotion not found'], [/^Chưa nhập số nào/, 'No quantities entered'], [/^Số không hợp lệ: (.*)/, 'Invalid number: $1'], [/^Không tìm thấy dòng này/, 'Entry not found. Reload the page and try again.'], [/^Không tìm thấy dòng giá/, 'Price entry not found'], [/^Ngày không hợp lệ/, 'Invalid date'], [/^Ngày kết thúc/, 'End date must be after the start date'],
+  /* trang PG */
+  [/^Chưa có Packing Size của (.*)/, 'No packing size for $1'], [/^Packing Size của (.*)/, 'Packing size: $1'], [/^Không tìm thấy việc kiểm chéo/, 'Cross-check not found'], [/^Tab Daily Sell Out Entry bị/, 'The sales sheet has columns that were removed, added or renamed. Restore it from version history.'], [/^PG không hợp lệ/, 'Invalid PG'], [/^SKU bị trùng: (.*)/, 'Duplicate SKU: $1'], [/^Chưa nhập giá nào/, 'No prices entered'], [/^Hệ thống đang bận/, 'The system is busy because many people are sending at once. Wait a few seconds and try again.'],
+  [/^Kiểm kho cần chụp ảnh/, 'Stock counts need shelf photos taken at the store. Reload the page and send again. Your numbers are kept.'], [/^Chưa chọn đếm trước/, 'Choose whether you counted before or after today\'s sales'], [/^Chưa nhập số đếm/, 'No counts entered'], [/^Gửi số bán hôm nay tính/, 'Send today\'s sales up to now first, then send the count. Your counts are kept on this device.'], [/^PG Lead đã chốt (?:số )?(.*?)(?: là (\d+))?\. Tải/, 'The PG Lead has fixed this number. Reload the page and send again.'], [/^PG Lead đã chốt/, 'The PG Lead has fixed this number. Reload the page.'],
+  [/^Chỉ xem và xin sửa được trong/, 'You can only view and correct the last 31 days'], [/^Bạn không được phân công/, 'You are not assigned to this store'], [/^Ngày (\S+) đã qua/, '$1 has passed. Enter a reason and send a request to the PG Lead.'], [/^Chưa nhập hàng tặng hôm nay/, 'Free gifts are missing. Add what you gave, or tick No gifts given today.'], [/^Chưa nhập giờ check in/, 'Enter both check-in and check-out times, then send again.'], [/^Giờ check out phải/, 'Check-out must be after check-in.'], [/^Hàng tặng nhiều hơn tổng scan: (.*)/, 'More free items than total scanned: $1'], [/^Số của hôm nay thì gửi thẳng/, 'Send today\'s numbers directly, no approval needed.'], [/^Yêu cầu quá dài/, 'The request is too long. Tell the PG Lead.'],
+  [/^Mỗi lần tối đa 200 tài khoản/, 'Up to 200 accounts at a time'], [/^Tạo cửa hàng mới bằng/, 'Create new stores with the Excel file'], [/^Mỗi lần tối đa 200 cửa hàng/, 'Up to 200 stores at a time'], [/^Mã chuỗi của/, 'This chain already has another chain code'], [/^File quá nhiều dòng/, 'Too many rows, up to 5,000 prices at a time'], [/^PG bị lặp trong file: (.*)/, 'PG listed twice in the file: $1'], [/^Chưa có lịch: (.*)/, 'No schedule for: $1'],
+  [/^Chưa chụp ảnh (.*)/, 'No photos taken yet'], [/^Tối đa (\d+) ảnh/, 'Up to $1 photos'], [/^Ảnh không hợp lệ/, 'Invalid photo. Take it again.'], [/^Ảnh phải chụp trực tiếp/, 'Photos must be taken at the store with location on. Reload the page and take them again.'], [/^Chưa lấy được vị trí/, 'No location yet. Turn on location and take the photo again.'], [/^Vị trí chưa chính xác/, 'Location is not precise enough. Turn on Precise Location for the browser and take the photo again.'], [/^Ảnh chụp đã quá 30 phút/, 'The photo is more than 30 minutes old. Take a new one and send it right away.'], [/^Bạn đang cách cửa hàng khoảng (.*?) km/, 'You are about $1 km from the store. Photos must be taken at the store.'], [/^Ảnh này không có vị trí/, 'This photo has no location'], [/^Chưa lưu được ảnh/, 'Could not save the photo. Try again, or tell the PG Lead to run setup again.'],
+  [/^Chưa nhập giá trên kệ/, 'Enter a valid shelf price'], [/^Khuyến mãi không hợp lệ/, 'Invalid offer'], [/^Ghi rõ khuyến mãi/, 'Describe the shelf offer in the note'], [/^Chưa nhập giá này áp dụng từ/, 'Enter the start date of this price'], [/^Chưa nhập giá này áp dụng đến/, 'Enter the end date of this price'], [/^Ngày áp dụng quá xa/, 'The date is too far from today, check it again'], [/^Sản phẩm này đã có người báo/, 'Someone already reported this product. It is waiting for the PG Lead.'], [/^Hôm nay bạn đã gửi nhiều/, 'You have sent many requests today. Contact the PG Lead directly.'], [/^Giá này tính ra (.*?) đ/, 'This works out to $1 VND per unit, the same as in the system, so there is nothing to report.'], [/^Không tìm thấy việc kiểm tra/, 'Price check not found'], [/^Việc này đã có người/, 'Someone already answered this, or the PG Lead closed it.'], [/^Cửa hàng không cùng chuỗi: (.*)/, 'Store is in another chain: $1'], [/^Không tìm thấy ảnh/, 'Photo not found'], [/^Không mở được ảnh/, 'Cannot open the photo. It may have been deleted in Drive.'],
+  [/^Không có hàng tặng này: (.*)/, 'Gift not found: $1'], [/^Hàng tặng bị trùng: (.*)/, 'Gift listed twice: $1'], [/^Chưa nhập số hàng tặng FOC đã dùng: (.*?)\. Không/, 'Enter how many of these gifts you gave: $1. Enter 0 if none.'], [/^Chưa nhập số nhận được/, 'Enter the quantity received'], [/^Không tìm thấy lô/, 'Shipment not found'], [/^Số nhận khác số PG Lead gửi: (.*?)\. Ghi/, 'The quantity differs from what was sent: $1. Enter a reason for the PG Lead.'], [/^Đợt kiểm hàng tặng đã đóng/, 'The gift count is closed or was never opened.'], [/^Trên sổ còn hàng tặng: (.*?)\. Hết/, 'This store should still have: $1. Enter 0 if none are left.'], [/^Mỗi lần gửi tối đa/, 'Up to 60 gifts at a time'], [/^Cửa hàng bị trùng: (.*)/, 'Store listed twice: $1'], [/^Packing Size trong Master Data là (\d+)/, 'The packing size in Master Data is $1. Change it there, then reload.'], [/^Cửa hàng này chưa có PG/, 'This store has no active PG'], [/^Chưa đếm (.*)/, 'Not counted yet: $1'],
+  [/^File quá dài/, 'The file is too long, up to 5,000 rows'], [/^Số không hợp lệ/, 'Invalid number'], [/^Dòng (\?)/, 'Row $1'], [/^Đến ngày không được/, 'The end date cannot be after today'], [/^Mỗi dòng tối đa/, 'Up to 3 months per row'], [/^Chưa có số bán hoặc/, 'Sales or stock number missing'], [/^Trùng cửa hàng/, 'Same store, SKU and dates as another row'], [/^Đã có số/, 'These numbers overlap with existing ones. Remove the old ones first.']
 ];
-const E = m => { for (const [r, en] of ERR) if (r.test(m)) return P(m, m.replace(new RegExp(r.source + '[\\s\\S]*'), en).slice(0, 300), '\n'); return m; };
+const E = m => { if (String(m).includes('\n')) return m; if (!LEAD_ && /^Mã hoặc PIN không đúng/.test(m)) return P(m, 'Wrong employee code or PIN', '\n'); for (const [r, en] of ERR) if (r.test(m)) return P(m, m.replace(new RegExp(r.source + '[\\s\\S]*'), en).slice(0, 300), '\n'); return m; };
 const OLD = () => P('Apps Script đang chạy code cũ. Vào Triển khai > Quản lý các bản triển khai > bút chì > Phiên bản mới > Triển khai.', 'Apps Script is running old code. Go to Deploy > Manage deployments > pencil > New version > Deploy.', '\n');
+/* ---------- báo lỗi, báo xong ---------- */
+/** Lỗi dính ngay dưới đầu trang: đang cuộn ở đâu cũng thấy, không bị kéo đi chỗ khác. Bấm × hoặc làm bước kế tiếp thì tự mất */
+function err(m) {
+  const e = document.getElementById('err'); e.hidden = !m; e.innerHTML = ''; if (!m) return;
+  const s = document.createElement('span'), b = document.createElement('button'); s.textContent = E(m); b.type = 'button'; b.setAttribute('aria-label', P('Đóng', 'Close')); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>'; b.onclick = () => err(''); e.append(s, b);
+}
+/** Làm xong 1 việc nhỏ: báo ở cạnh dưới màn hình vài giây, giữ nguyên chỗ đang xem */
+let tst_;
+function toast(h) {
+  let e = document.getElementById('tst'); if (!e) { e = document.createElement('div'); e.id = 'tst'; e.setAttribute('role', 'status'); document.body.append(e); }
+  const b = [...document.querySelectorAll('.bar')].find(x => x.offsetHeight); e.style.setProperty('--by', (b ? b.offsetHeight : 0) + 'px'); e.innerHTML = h; e.className = 'on'; clearTimeout(tst_); tst_ = setTimeout(() => { e.className = ''; }, 4200);
+}
+/** Hỏi lại trước khi làm. Nút ghi rõ việc sẽ làm, thay cho hộp OK / Cancel của trình duyệt.
+ * t: câu hỏi, s: dòng đậm dưới câu hỏi (chữ thuần), h: nội dung thêm (HTML), ok: chữ trên nút, bad: việc xoá, bỏ (nút đỏ),
+ * o: [[giá trị, chữ]] khi có từ 2 cách làm, i: nhãn ô ghi chú (trả về chữ đã ghi). Trả về false khi bấm Quay lại */
+function ask_({ t, s, h, ok, no, bad, o, i }) {
+  return new Promise(r => {
+    let d = document.getElementById('ask'); if (!d) { d = document.createElement('dialog'); d.id = 'ask'; d.setAttribute('aria-labelledby', 'askt'); document.body.append(d); }
+    const L = o || [[true, ok || T('Đồng ý', 'OK')]], x = v => String(v).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+    d.innerHTML = `<h2 id="askt">${t}</h2>${s ? `<p class="as">${x(s)}</p>` : ''}${h ? `<div class="ah">${h}</div>` : ''}${i ? `<label style="margin-top:12px">${i}<input data-i maxlength="200" autocomplete="off"></label>` : ''}<div class="ab${L.length > 1 ? ' v' : ''}"><button type="button" data-n>${no || T('Quay lại', 'Go back')}</button>${L.map((z, k) => `<button type="button" class="${k ? 'on' : 'pri'}${bad ? ' del' : ''}" data-y="${k}">${z[1]}</button>`).join('')}</div>`;
+    const end = v => { d.onclose = null; if (d.open) d.close(); r(v); }, f = d.querySelector('[data-i]');
+    d.onclick = e => { const b = e.target.closest('button'); const q = d.getBoundingClientRect(); if (e.target === d && (e.clientY < q.top || e.clientY > q.bottom || e.clientX < q.left || e.clientX > q.right)) return end(false); if (!b) return; if ('n' in b.dataset) end(false); else end(f ? f.value.trim() : L[+b.dataset.y][0]); };
+    d.onclose = () => end(false); d.showModal(); d.scrollTop = 0; (f || d.querySelector(bad ? '[data-n]' : '[data-y]')).focus({ preventScroll: true });
+  });
+}
+/** data-en: chữ trong thẻ, data-ph: gợi ý trong ô nhập, data-al: nhãn cho trình đọc màn hình */
 function applyLang() {
-  document.documentElement.lang = LANG === 'en' ? 'en' : 'vi';
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'vi'; document.documentElement.dataset.l = LANG;
   document.querySelectorAll('[data-en]').forEach(e => { if (!e.dataset.vi) e.dataset.vi = e.textContent; e.innerHTML = T(e.dataset.vi, e.dataset.en); });
+  document.querySelectorAll('[data-ph]').forEach(e => { if (e.dataset.vp == null) e.dataset.vp = e.placeholder; e.placeholder = LANG === 'en' ? e.dataset.ph : e.dataset.vp; });
+  document.querySelectorAll('[data-al]').forEach(e => { if (e.dataset.va == null) e.dataset.va = e.getAttribute('aria-label') || ''; e.setAttribute('aria-label', LANG === 'en' ? e.dataset.al : e.dataset.va); });
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
 }
-document.addEventListener('click', e => {
-  const l = e.target.dataset.lang; if (!l) return; LANG = l;
-  try { localStorage.setItem('pg_lang', l); } catch (x) {}
-  applyLang(); if (window.onLang) window.onLang();
-});
+const LGS = []; // phần dùng chung (menu, camera) muốn vẽ lại khi đổi ngôn ngữ thì thêm hàm vào đây
+function setLang(l) { if (l === LANG) return; LANG = l; applyLang(); LGS.forEach(f => f()); if (window.onLang) window.onLang(); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lang]'); if (!b) return; try { localStorage.setItem('pg_lang', b.dataset.lang); } catch (x) {} setLang(b.dataset.lang); });
+/* Đổi ngôn ngữ ở tab khác, hoặc bấm nút Quay lại về trang đã mở trước đó: trang này đổi theo luôn */
+addEventListener('storage', e => { if (e.key === 'pg_lang') setLang(rdLang()); });
+addEventListener('pageshow', e => { if (e.persisted) setLang(rdLang()); });
 applyLang();

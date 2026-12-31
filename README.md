@@ -31,7 +31,7 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 
 ## Các trang của PG Lead
 Đăng nhập một lần bằng mã admin, máy sẽ nhớ cho mọi trang tới khi bấm Đăng xuất. Không đăng nhập trên máy dùng chung.
-- `admin.html`: tổng quan, lịch đi làm trong ngày (ai, ca mấy giờ, cửa hàng nào). `baocao.html`: báo cáo ngày n-1 theo chuỗi, cửa hàng, top 3 SKU, từng ngày từ đầu tháng kèm số PG đi làm; tạo ảnh gửi Zalo, chép tin nhắn, tải Excel. Bấm tên cửa hàng hoặc PG để mở `chitiet.html` (từng ngày, từng SKU, số lượng, doanh số, tải Excel).
+- `admin.html`: tổng quan. Tab đầu **Cần xử lý** liệt kê hết việc tồn đọng kèm cách xử lý, các tab sau là ca làm, doanh số, PG, cửa hàng, SKU, ghi nhận. `baocao.html`: báo cáo ngày n-1; tạo 2 ảnh gửi Zalo, chép tin nhắn, tải Excel. Bấm tên cửa hàng hoặc PG để mở `chitiet.html` (từng ngày, từng SKU, số lượng, doanh số, tải Excel).
 - `quanly.html`: tạo tài khoản PG và Sales Trainee (từng bạn trên web hoặc nhiều bạn bằng file Excel, có ngày bắt đầu đi làm), sửa, khoá, cấp lại PIN, thêm cửa hàng và chuỗi mới bằng file Excel mẫu, ẩn hoặc hiện chuỗi. Target đặt ở `target.html`.
 - `sku.html`: danh mục SKU của chuỗi (tab Chain SKU) và từng cửa hàng (tab Assignment), sửa bằng file Excel hoặc tick trên web. Cửa hàng mới lấy theo chuỗi. Thêm bớt ở chuỗi thì áp dụng xuống các cửa hàng, phần cửa hàng tự chỉnh vẫn giữ. SKU bỏ khỏi cửa hàng được ghi Status = Off trong Assignment, không xoá dòng để doanh thu cũ còn giá.
 - Nút VND / USD ở báo cáo, tổng quan và trang chi tiết chỉ đổi cách hiển thị. Tỷ giá nhập tay, lưu chung cho mọi máy, mặc định 26.000. Sheet luôn lưu VND.
@@ -45,7 +45,7 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 
 ## Hàng tặng FOC (`foc.html`)
 - PG Lead chọn hàng tặng trong Master SKU (tab Master Data, cột SKU Code), chọn sản phẩm bán kèm, tỷ lệ mua tặng, lời dặn và nhập số lượng từng cửa hàng. Một lần gửi được nhiều món, mỗi món nhập theo thùng hoặc sản phẩm lẻ. Số sản phẩm mỗi thùng đọc từ tên SKU, ví dụ (48 Bags/Carton), sửa được và được nhớ lại. Tồn luôn tính theo sản phẩm lẻ. PG thấy thông báo khi mở trang nhập số, đếm rồi xác nhận số thực nhận, lúc đó mới cộng vào tồn FOC.
-- Mỗi ngày đi làm PG phải ghi số đã tặng (không tặng thì ghi 0), tồn tự trừ. Còn bằng hoặc dưới mức báo gần hết thì PG và PG Lead đều thấy.
+- Mỗi ngày đi làm PG phải ghi số đã tặng (không tặng thì ghi 0), tồn tự trừ. PG không thấy số tồn hàng tặng, máy chủ cũng không gửi số này xuống trang PG. Còn bằng hoặc dưới mức báo gần hết thì chỉ PG Lead thấy.
 - Cuối ca PG ghi số đã tặng trong ngày, chọn được mọi SKU trong Master Data kể cả khi cửa hàng chưa có tồn món đó, hoặc tick Hôm nay không tặng. Tồn tính từ lần kiểm gần nhất, chưa kiểm thì từ lần nhận hàng đầu tiên. Số tặng trước mốc đó chỉ để xem, không trừ vào tồn. Trong ngày kiểm chỉ trừ phần tặng thêm sau khi đếm.
 - PG chỉ xác nhận nhận đủ, hoặc báo số khác kèm lý do. Số khác nằm ở trạng thái Reported, PG Lead duyệt mới vào kho.
 - PG Lead sửa được số nhận, số đếm (FOC và hàng bán) và số đã tặng, phải ghi lý do. Lịch sử sửa ở cột Lead Fix hoặc Lead Note, PG không ghi đè được.
@@ -113,7 +113,19 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - `theme.js` nạp trong `<head>`: 6 màu có sẵn, màu tự chọn, chế độ Sáng, Tối, Theo máy. Lưu trong `localStorage` (`pg_accent`, `pg_mode`) nên chỉ đổi trên máy đó. Màu quá nhạt được tự chỉnh đậm để đọc được.
 - Bảng báo cáo gửi Zalo (`#rp`) luôn nền trắng nhờ `uiPaper()`.
 - Menu PG Lead ở `admin.js`: máy tính là thanh bên trái, điện thoại là thanh dưới. Thêm trang mới thì thêm vào mảng `G`.
-- Danh sách dài: thêm `<input data-find="id">` là có ô tìm. Việc phụ gom vào `more(...)`. Bộ lọc thêm lớp `flt` thì tự thu gọn trên điện thoại.
+- Danh sách dài: thêm `<input data-find="id">` là có ô tìm. Bộ lọc thêm lớp `flt` thì tự thu gọn trên điện thoại.
+- Bảng dùng `TB(tiêu đề, dòng, câu khi trống, {rs, t, c})`: từ 4 cột trở lên thì trên điện thoại tự đổi thành từng mục có nhãn, không phải kéo ngang.
+- Tab trong trang: `<button data-tab="x">` và `<section data-pane="x">`, 1 khối thuộc nhiều tab thì ghi `data-pane="x y"`. Tab đang mở nằm ở cuối địa chỉ (`kho.html#nhap`).
+- Hỏi lại trước khi làm: `ask_({t, s, h, ok, bad})`, không dùng `confirm()` của trình duyệt. Lỗi: `err()` dính dưới đầu trang. Xong 1 việc nhỏ: `toast()`. Ba hàm này nằm trong `lang.js`.
+
+## Ngôn ngữ (`lang.js`)
+- 3 nút VI+EN, VI, EN có ở đầu mọi trang, cả trang PG. Chọn ở trang nào thì mọi trang trên máy đó theo (`pg_lang`). Chưa chọn thì trang PG Lead mở song ngữ, trang PG mở tiếng Việt.
+- `T(vi, en)` dùng trong HTML, `P(vi, en, ngăn cách)` dùng trong chữ thuần. Câu tiếng Anh có số thì viết `() => ...` để số viết kiểu Anh. Chữ có sẵn trong trang thì ghi `data-en`, `data-ph`, `data-al`.
+
+## Việc cần xử lý (`viec.js`, hàm `todo_` trong Code.gs)
+- Gồm: báo giá sai chờ duyệt, yêu cầu sửa số, hàng tặng nhận lệch, món đã bán hoặc đang bán mà chưa có giá, PG chưa nhập số, hàng tặng chưa xác nhận, đợt kiểm chưa xong, hàng sắp hết, tồn âm, PO quá hẹn, target, lịch, giá tháng mới, Packing Size.
+- Mỗi việc ghi món nào, cửa hàng nào, ai, từ ngày nào, cách xử lý và nút làm luôn. Kết quả được nhớ 10 phút trong tab trình duyệt, ghi gì mới thì lấy lại.
+- Nút Tải file giá tạo sẵn file mẫu chỉ gồm các món còn thiếu giá, ngày áp dụng điền từ ngày bán đầu tiên.
 - Phông Ouji VN là bản chỉnh của Be Vietnam Pro, giấy phép OFL trong `f/OFL.txt`.
 
 ## Xoá chuỗi, cửa hàng
@@ -124,12 +136,15 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Thứ tự đọc: kết luận, 4 số chính, phần thiếu nằm ở đâu, việc cần xử lý, bảng chuỗi và cửa hàng, từng ngày, nhãn hàng, SKU, năng suất PG. Tiêu đề mỗi phần tự viết theo số.
 - Màu ở cột Đạt so với nhịp tháng: từ 99,5% nhịp là xanh, từ 85% là vàng, dưới nữa là đỏ. Hai ngày đầu tháng chưa tính nhịp và dự kiến.
 - So với tuần trước, tháng trước lấy từ `compare_()`. Tháng trước nhập thiếu ngày (dưới 60%) thì không so.
-- Ảnh gửi sếp: hàm `slides()` chia mỗi thông tin 1 ảnh khổ 4:5 (1080 x 1350), `set()` tự chỉnh cỡ chữ cho vừa khung. Chuyển từng ảnh đều có ngày và tên báo cáo. Muốn thêm ảnh thì thêm 1 lệnh `add(...)`.
+- Ảnh gửi sếp: 2 ảnh chụp đúng báo cáo đang xem, theo ngôn ngữ và đơn vị tiền đang chọn. Ảnh 1 là kết quả, việc cần xử lý và từng cửa hàng. Ảnh 2 là từng ngày, nhãn hàng, SKU, PG. Hàm `parts()` dựng từng phần cho cả màn hình và ảnh, `pages()` chia thành 2 ảnh, bề rộng tự nới tới khi ảnh vừa khung đứng.
+- Món đã bán mà chưa có giá thì doanh số chưa tính: báo cáo ghi rõ món, số lượng, cửa hàng. PG bán quá nửa là món chưa có giá thì không xếp hạng.
 - Link trong menu tự gắn số bản `?v=` để trình duyệt không mở lại trang cũ.
-- Nút ngôn ngữ (VI+EN, VI, EN) nằm ở đầu mọi trang PG Lead. Báo cáo ngày chỉ có VI hoặc EN vì để gửi đi, lưu riêng trong `pg_rlang`.
 
-## Trang PG (`index.html`, `kiemkho.html`, `pwa.js`)
-- Thứ tự: hôm nay và cửa hàng, việc cần làm, mục tiêu hôm nay, ca (tự thu gọn khi đã có giờ), sản phẩm. Phím Enter nhảy sang ô kế tiếp.
+## Trang PG (`index.html`, `kiemkho.html`, `kiemcheo.html`, `pg.js`, `cam.js`, `pwa.js`)
+- `pg.js`: đăng nhập, gọi máy chủ, thanh lọc và tìm sản phẩm. `cam.js`: chụp ảnh có định vị, bảng xác nhận trước khi gửi, ô nhập thùng và lẻ.
+- Thứ tự: việc cần làm, hôm nay và mục tiêu, ca (tự thu gọn khi đã có giờ), sản phẩm, hàng tặng. Phím Enter nhảy sang ô kế tiếp.
+- Việc cần làm gồm ngày có ca mà chưa nhập số (bấm vào là nhập bù), hàng tặng chờ xác nhận, đợt kiểm kho, kiểm chéo, chụp giá kệ.
+- 7 ngày liền không có ca nào trong lịch thì hiểu là PG Lead chưa xếp lịch, trang để sẵn Đi làm chứ không báo nghỉ.
 - Thanh dưới báo Chưa gửi, Đã gửi mấy giờ, hoặc Mất mạng. Gửi xong hiện hộp xác nhận.
 - Kiểm kho: mỗi món 1 dòng, có mục **Chưa đếm** để rà món còn sót.
 - `pwa.js` và `*.webmanifest`: gợi ý thêm trang ra màn hình chính. Bấm Để sau thì 30 ngày mới nhắc lại.
