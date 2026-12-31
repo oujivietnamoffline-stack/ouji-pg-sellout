@@ -177,3 +177,12 @@ body:not(.lead) header{padding-right:200px;min-height:62px;display:flex;flex-dir
 .rk{padding:11px 0;border-top:1px solid var(--line)}.rk:first-child{border-top:0}.rk p{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:15px}.rk p b{font-variant-numeric:tabular-nums}.rk .tk{margin:6px 0}.rk small{display:block;font-size:13.5px;line-height:1.45;color:var(--mute);font-variant-numeric:tabular-nums}.rk small b{color:var(--ink)}.rk small i.en{display:block;font-size:12.5px}
 @media(max-width:699px){.hs{display:none}table.sm_ th,table.sm_ td{padding:8px 3px}table.sm_ th{white-space:normal;font-size:12px}}
 .onm{display:none}@media(max-width:699px){.onm{display:block}.ond{display:none!important}}
+/* Logo công ty: nền sáng dùng màu gốc, nền đậm hoặc chế độ tối dùng bản trắng */
+.lgo{position:absolute;left:14px;top:50%;translate:0 -50%;width:38px;height:36px}.lgf{display:block;width:120px;height:auto;margin:6px auto 16px}
+body:not(.lead) .lgo,[data-mode=dark] .lgo,[data-mode=dark] .lgf,[data-mode=dark] .sd .bn img{filter:brightness(0) invert(1)}
+body:not(.lead) header{padding-left:64px}body:not(.lead) header.hb{padding-left:96px}header.hb .lgo{left:48px}
+.sd .bn{display:flex;align-items:center;gap:11px;padding:0 10px 16px}.sd .bn img{display:block;flex:none}.sd .bn span{display:block;font-size:13.5px;font-weight:600;line-height:1.2;color:var(--mute);margin-top:4px}
+@media(max-width:959px){.lead header,.lead header:has(.lang){padding-left:62px}.lead:not(.out) .gear{display:none}.lead:not(.out) header:has(.lang){padding-right:164px}.lead:not(.out) header .lang{right:12px}}
+@media(min-width:960px){.lead .lgo{display:none}}
+@media(max-width:699px){body:not(.lead) header .gear{display:none}body:not(.lead) header{padding-right:158px}body:not(.lead) header .lang{right:12px}}
+@media(max-width:380px){body:not(.lead) .lgo{left:10px;width:34px;height:32px}body:not(.lead) header{padding-left:52px;padding-right:148px}body:not(.lead) header.hb{padding-left:82px}header.hb .lgo{left:42px!important}body:not(.lead) header .lang{right:8px}body:not(.lead) header h1{font-size:15.5px}body:not(.lead) header p{font-size:13px}}

@@ -148,3 +148,7 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Thanh dưới báo Chưa gửi, Đã gửi mấy giờ, hoặc Mất mạng. Gửi xong hiện hộp xác nhận.
 - Kiểm kho: mỗi món 1 dòng, có mục **Chưa đếm** để rà món còn sót.
 - `pwa.js` và `*.webmanifest`: gợi ý thêm trang ra màn hình chính. Bấm Để sau thì 30 ngày mới nhắc lại.
+
+## Logo
+- `f/logo.png` (biểu tượng), `f/logo-chu.png` (chữ OUJI), `f/logo-full.png` (đủ cả hai), cắt từ file logo gốc. Nền đậm và chế độ tối tự đổi sang bản trắng bằng CSS.
+- Icon: `f/ouji-64.png` cho tab trình duyệt, `f/ouji-180/192/512.png` và `ouji-mask.png` khi thêm web ra màn hình chính. Đổi icon thì đặt tên file mới để máy không giữ icon cũ.
