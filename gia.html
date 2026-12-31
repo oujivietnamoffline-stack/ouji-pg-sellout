@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG Lead: giá</title><link rel="stylesheet" href="app.css?v=32"></head><body>
+<title>PG Lead: giá</title><link rel="stylesheet" href="app.css?v=33"></head><body>
 <header data-nav><h1 data-en="Prices">Cập nhật giá</h1><p data-en="By Excel file only, PG Lead only">Chỉ cập nhật bằng file Excel, chỉ PG Lead</p><div class="lang"><button type="button" data-lang="both">VI + EN</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div></header>
 <main class="wide"><div class="err" id="err" role="alert" hidden></div><div id="app" data-app hidden>
 <section class="card" id="mb" hidden><h2 data-en="Prices by month">Giá theo tháng</h2><p class="hp" data-en="SKUs with a new price starting in each month. SKUs without one keep the previous price.">Số SKU đã có giá mới bắt đầu trong tháng. SKU chưa up giá mới thì vẫn dùng giá trước đó.</p><div class="scroll" id="mt"></div></section>
@@ -11,7 +11,7 @@
 <section class="card" id="pb" hidden><h2 data-en="Buy X get Y promotions entered earlier">Khuyến mãi mua X tặng Y đã nhập trước đây</h2><div class="scroll" id="pl"></div></section>
 <section class="card"><h2 data-en="Price history">Lịch sử giá</h2><div class="scroll" id="log" style="max-height:440px;overflow:auto"></div></section>
 </div></main>
-<script src="config.js?v=5"></script><script src="lang.js?v=32"></script><script src="admin.js?v=32"></script><script src="xl.js?v=32"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=33"></script><script src="admin.js?v=33"></script><script src="xl.js?v=33"></script><script>
 const nf=n=>Number(n).toLocaleString(LOC()),vn=d=>d.split('-').reverse().join('/');let D,TP,ST=null;
 const HD=['Chuỗi / mã cửa hàng','Mã SKU','Sản phẩm','Loại','Giá thường','Giá đang bán','Đang KM đến ngày','GIÁ MỚI (đ)','Từ ngày','Đến ngày','Ghi chú KM'];
 const opts=all=>(all?`<option value="">${P('Tất cả chuỗi','All chains')}</option>`:'')+`<optgroup label="${P('Cả chuỗi','Whole chain')}">`+D.accounts.map(a=>`<option>${esc(a)}</option>`).join('')+`</optgroup><optgroup label="${P('Riêng 1 cửa hàng','One store only')}">`+D.stores.map(s=>`<option value="${esc(s[0])}">${esc(s[1])}</option>`).join('')+'</optgroup>';
