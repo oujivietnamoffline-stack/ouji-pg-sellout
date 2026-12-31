@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG Lead: đối soát</title><link rel="stylesheet" href="app.css?v=33"><style>
+<title>PG Lead: đối soát</title><link rel="stylesheet" href="app.css?v=34"><style>
 .p3{border-top:1px solid var(--line);padding:12px 0}.p3:first-child{border-top:0}.p3 summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:1fr auto;gap:4px 12px}.p3 summary::-webkit-details-marker{display:none}.p3 summary b{font-size:16px}.p3 ul{margin:4px 0 0;padding-left:18px;font-size:14px;grid-column:1/-1}.p3 li{margin:2px 0}.p3 .m{font-size:13.5px;color:var(--mute);grid-column:1/-1}.p3 .tag{align-self:start}
 .pc{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.pc img{display:block;width:100%;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--bg)}.pc button{padding:0;border:0;background:none;width:100%;min-height:110px;border-radius:8px}.pc small{display:block;font-size:13px;color:var(--mute)}.pc .gb{padding:5px 9px;min-height:36px;font-size:13px;border:1px solid var(--main);width:auto;text-align:left;line-height:1.3}
 #zm img{display:block;max-width:100%}.fb{display:inline-block;position:relative;overflow:hidden}.x4{margin-top:16px}h3{font-size:15px;margin:16px 0 6px}</style></head><body>
@@ -16,7 +16,7 @@
 <section class="card"><h2 data-en="Count photos">Ảnh kiểm kho</h2><div class="pc" id="ph"></div></section>
 <section class="card"><h2 data-en="Edited counts">Số đếm đã sửa</h2><div class="scroll" id="ed"></div></section>
 </div><dialog id="zm"><img alt=""><button type="button" id="zx" style="width:100%;margin-top:10px"><span data-en="Close">Đóng</span></button></dialog></main>
-<script src="config.js?v=5"></script><script src="lang.js?v=33"></script><script src="admin.js?v=33"></script><script src="xl.js?v=33"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=34"></script><script src="admin.js?v=34"></script><script src="xl.js?v=34"></script><script>
 const nf=n=>Math.round(n).toLocaleString(LOC()),n1=n=>(Math.abs(n-Math.round(n))<.05?Math.round(n):Math.round(n*10)/10).toLocaleString(LOC()),mt=n=>(n/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+' '+MIL(),dm=d=>d.slice(8,10)+'/'+d.slice(5,7),at=x=>x.slice(11,16)+' '+dm(x),sg=n=>(n>0?'+':'')+n1(n);
 const tbl=(h,r,e)=>r.length?`<table><thead><tr>${h.map(x=>`<th class="${x[1]||''}">${x[0]}</th>`).join('')}</tr></thead><tbody>${r.map(q=>`<tr>${q.map((c,i)=>`<td class="${h[i][1]||''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<div class="note">${e}</div>`;
 let D,PC={};const ad=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)},now=()=>new Date(Date.now()+252e5).toISOString().slice(0,10);
