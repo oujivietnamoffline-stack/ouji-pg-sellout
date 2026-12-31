@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PG Lead: PG và cửa hàng</title><link rel="stylesheet" href="app.css?v=28"></head><body>
+<title>PG Lead: PG và cửa hàng</title><link rel="stylesheet" href="app.css?v=29"></head><body>
 <header data-nav><h1 data-en="PGs, stores and chains">PG, cửa hàng và chuỗi</h1><p data-en="PG Lead only">Chỉ dành cho PG Lead</p><div class="lang"><button type="button" data-lang="both">VI + EN</button><button type="button" data-lang="vi">Tiếng Việt</button><button type="button" data-lang="en">English</button></div></header>
 <main class="wide"><div class="err" id="err" role="alert" hidden></div><div id="app" data-app hidden>
 <div class="tabs"><button type="button" data-t="pg">PG</button><button type="button" data-t="st"><span data-en="Stores">Cửa hàng</span></button><button type="button" data-t="ch"><span data-en="Chains">Chuỗi</span></button></div>
@@ -14,7 +14,7 @@
 <div id="T_ch"><section class="card"><h2 data-en="Chains">Chuỗi</h2><div class="ls" id="chl"></div><div class="note" data-en="A hidden chain does not appear in reports or on PG screens. Its sales stay in the Sheet.">Chuỗi đang ẩn không hiện trong báo cáo và trang PG. Số bán cũ vẫn nằm trong Sheet.</div></section></div>
 </div></main>
 <dialog id="dg" aria-labelledby="dgt"><h2 id="dgt" style="font-size:19px"></h2><div class="err" id="de" role="alert" hidden></div><form id="fm" novalidate><div id="fb"></div><div class="row" style="margin:14px 0 0"><button type="button" id="dx"><span data-en="Cancel">Huỷ</span></button><button class="pri" id="ds" style="min-height:46px;font-size:16px"><span data-en="Save">Lưu</span></button></div></form></dialog>
-<script src="config.js?v=5"></script><script src="lang.js?v=28"></script><script src="admin.js?v=28"></script><script src="xl.js?v=28"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=29"></script><script src="admin.js?v=29"></script><script src="xl.js?v=29"></script><script>
 const nf=n=>Number(n).toLocaleString(LOC()),mv=m=>m.split('-').reverse().join('/');let D,tab='pg',job=null,way='1',rf='';try{tab=sessionStorage.getItem('ql_tab')||'pg'}catch(e){}
 const sn=c=>(D.stores.find(s=>s.code===c)||{}).name||c,sh=k=>D.shifts.filter(x=>x[0].toLowerCase()===k.toLowerCase()),hrs=l=>l.map(x=>`${P('ca','shift','/')} ${esc(x[1])} ${esc(x[2])}–${esc(x[3])}`).join(', ');
 const vd=d=>d.split('-').reverse().join('/');

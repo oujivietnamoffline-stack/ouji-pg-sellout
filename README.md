@@ -87,3 +87,12 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 
 ## Tốc độ
 - Trang PG chỉ đọc các dòng cần dùng (tháng này, 30 ngày, từ lần kiểm kho gần nhất). Mở link API thêm `?check=1` để xem số dòng và thời gian đọc.
+
+## Đối soát
+- `doisoat.html`: xếp PG theo mức cần kiểm tra từ 4 nguồn: PG kiểm kho so với sổ, tồn sổ âm, kiểm chéo, số siêu thị. Chỉ là dấu hiệu, không phải kết luận. Cửa hàng nhiều PG thì phần lệch chia theo số lượng mỗi người khai bán.
+- Trang PG không hiện tồn trên sổ. Kiểm kho phải chụp ảnh kệ có định vị và chọn đếm trước hay sau khi bán. Mọi lần gửi và sửa số đếm lưu ở tab Count Log, ảnh ở tab Count Photos.
+- `kiemcheo.html`: người được nhờ đếm chéo nhập số, không thấy số PG đã khai. Tab Cross Checks.
+- Số siêu thị ở tab Retailer Data. Siêu thị bán cả lúc PG không có ca, nên chỉ phần PG khai cao hơn siêu thị mới bất thường.
+
+## Đề xuất đặt hàng (kho.html)
+- Đề xuất = bán TB/ngày × (ngày giao + ngày đủ bán) − tồn − đang giao, làm tròn lên thùng.
