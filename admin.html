@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
-<title>PG Lead: báo cáo sell out</title><link rel="stylesheet" href="app.css?v=40"><link rel="manifest" href="lead.webmanifest"><link rel="apple-touch-icon" href="f/ouji-180.png"><link rel="icon" href="f/ouji-64.png"><script src="theme.js?v=40"></script><style>
+<title>PG Lead: báo cáo sell out</title><link rel="stylesheet" href="app.css?v=41"><link rel="manifest" href="lead.webmanifest"><link rel="apple-touch-icon" href="f/ouji-180.png"><link rel="icon" href="f/ouji-64.png"><script src="theme.js?v=41"></script><style>
 @media(min-width:1100px){.ovf{display:grid;grid-template-columns:minmax(330px,400px) 1fr;gap:14px;align-items:end;padding:12px 16px}.ovf .keep{margin:0}}
 .ovf .tools label{min-width:0;flex:1 1 110px}.dpk{display:flex;gap:4px}.dpk input{margin:0;width:150px;min-height:42px}.dpk button{width:42px;padding:0;min-height:42px}@media(max-width:699px){.dpk{width:100%}.dpk input{flex:1}}
 .qk .cur label{background:var(--card)}
 </style></head><body class="lead">
-<header data-nav><img class="lgo" src="f/logo.png?v=40" width="38" height="36" alt="OUJI"><h1 data-en="Overview">Tổng quan</h1><p id="who"></p><div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-lang="both" title="Song ngữ Việt và Anh">VI+EN</button><button type="button" data-lang="vi" title="Tiếng Việt">VI</button><button type="button" data-lang="en" title="English">EN</button></div></header>
+<header data-nav><img class="lgo" src="f/logo.png?v=41" width="38" height="36" alt="OUJI"><h1 data-en="Overview">Tổng quan</h1><p id="who"></p><div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-lang="both" title="Song ngữ Việt và Anh">VI+EN</button><button type="button" data-lang="vi" title="Tiếng Việt">VI</button><button type="button" data-lang="en" title="English">EN</button></div></header>
 <main class="wide"><div class="err" id="err" role="alert" hidden></div>
 <div id="app" data-app hidden>
 <section class="card flt ovf"><div class="keep seg3"><button type="button" id="bT"><span data-en="Today">Hôm nay</span></button><button type="button" id="bY"><span data-en="Yesterday">Hôm qua</span></button><button type="button" id="bM"><span data-en="Month to date">Từ đầu tháng</span></button></div><div class="tools"><label><span data-en="From">Từ ngày</span><input type="date" id="from"></label><label><span data-en="To">Đến ngày</span><input type="date" id="to"></label>
@@ -25,7 +25,7 @@
 <section class="card" data-pane="ghi"><h2 data-en="Notes from stores">Ghi nhận từ cửa hàng</h2><div id="notes"></div></section>
 <div data-pane="ghi"><section class="card" id="dq" hidden></section></div>
 </div></main><div id="tip" role="status" hidden></div>
-<script src="config.js?v=5"></script><script src="lang.js?v=40"></script><script src="admin.js?v=40"></script><script src="xl.js?v=40"></script><script src="viec.js?v=40"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=41"></script><script src="admin.js?v=41"></script><script src="xl.js?v=41"></script><script src="viec.js?v=41"></script><script>
 const nf=n=>Math.round(n).toLocaleString(LOC()),vn=d=>d.split('-').reverse().join('/'),pc=(a,b)=>b?Math.round(a/b*100)+'%':'–',tbl=TB,ds=ds_,hm=hm_;
 let D,V,TD=null,LAST=0;
 async function load(from,to){const j=await api({action:'admin',from,to});if(j.pgs[0]&&!('left' in j.pgs[0]))throw Error(OLD());D=j;LAST=Date.now();setRate(j);

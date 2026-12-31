@@ -9,7 +9,7 @@
 @font-face{font-family:"Ouji Num";font-weight:600;font-display:swap;src:url(f/n600.woff2) format("woff2");unicode-range:U+30-39}
 @font-face{font-family:"Ouji Num";font-weight:700;font-display:swap;src:url(f/n700.woff2) format("woff2");unicode-range:U+30-39}
 /* Màu mặc định, theme.js ghi đè theo lựa chọn trên máy */
-:root{--main:#0b6b57;--on:#fff;--soft:#e4efec;--bg:#e9eeec;--card:#fff;--ink:#182923;--mute:#4d615d;--line:#ccd8d5;--field:#98ada8;--btn:#f0f6f5;--rail:#0b6b57;--onrail:#fff;--bad:#b3261e;--badbg:#fbe9e7;--warn:#7f4c00;--warnbg:#fdf0d8;--ring:#91bdb3;--tab:0px;--r:10px}
+:root{--main:#14529d;--on:#fff;--soft:#e5ecf4;--bg:#e9edf0;--card:#fff;--ink:#192630;--mute:#4e5e6b;--line:#cdd6dd;--field:#9aa9b6;--btn:#f1f5f9;--rail:#14529d;--onrail:#fff;--bad:#b3261e;--badbg:#fbe9e7;--warn:#7f4c00;--warnbg:#fdf0d8;--ring:#95b1d3;--tab:0px;--r:10px}
 *{box-sizing:border-box}[hidden]{display:none!important}
 .n,td,.nums input,.pl input,.kpis b,.ct b,.cr strong,.pin,[inputmode=numeric]{font-family:"Ouji Num","Ouji VN",system-ui,sans-serif}
 html{-webkit-text-size-adjust:100%}

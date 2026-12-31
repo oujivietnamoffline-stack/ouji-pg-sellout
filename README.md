@@ -110,7 +110,7 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 
 ## Giao diện (`app.css`, `theme.js`, `admin.js`)
 - Mọi màu lấy từ biến CSS (`--main`, `--rail`, `--card`...). Không viết mã màu cứng trong trang, nếu không chế độ tối sẽ bị lệch.
-- `theme.js` nạp trong `<head>`: 6 màu có sẵn, màu tự chọn, chế độ Sáng, Tối, Theo máy. Lưu trong `localStorage` (`pg_accent`, `pg_mode`) nên chỉ đổi trên máy đó. Màu quá nhạt được tự chỉnh đậm để đọc được.
+- `theme.js` nạp trong `<head>`: màu mặc định là xanh logo Ouji (#14529d), 6 màu có sẵn, màu tự chọn, chế độ Sáng, Tối, Theo máy. Lưu trong `localStorage` (`pg_accent`, `pg_mode`) nên chỉ đổi trên máy đó. Màu quá nhạt được tự chỉnh đậm để đọc được.
 - Bảng báo cáo gửi Zalo (`#rp`) luôn nền trắng nhờ `uiPaper()`.
 - Menu PG Lead ở `admin.js`: máy tính là thanh bên trái, điện thoại là thanh dưới. Thêm trang mới thì thêm vào mảng `G`.
 - Danh sách dài: thêm `<input data-find="id">` là có ô tìm. Bộ lọc thêm lớp `flt` thì tự thu gọn trên điện thoại.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
-<title>PG Lead: giá</title><link rel="stylesheet" href="app.css?v=40"><link rel="manifest" href="lead.webmanifest"><link rel="apple-touch-icon" href="f/ouji-180.png"><link rel="icon" href="f/ouji-64.png"><script src="theme.js?v=40"></script></head><body class="lead">
-<header data-nav><img class="lgo" src="f/logo.png?v=40" width="38" height="36" alt="OUJI"><h1 data-en="Prices">Giá</h1><p data-en="By Excel file only, PG Lead only">Chỉ cập nhật bằng file Excel, chỉ PG Lead</p><div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-lang="both" title="Song ngữ Việt và Anh">VI+EN</button><button type="button" data-lang="vi" title="Tiếng Việt">VI</button><button type="button" data-lang="en" title="English">EN</button></div></header>
+<title>PG Lead: giá</title><link rel="stylesheet" href="app.css?v=41"><link rel="manifest" href="lead.webmanifest"><link rel="apple-touch-icon" href="f/ouji-180.png"><link rel="icon" href="f/ouji-64.png"><script src="theme.js?v=41"></script></head><body class="lead">
+<header data-nav><img class="lgo" src="f/logo.png?v=41" width="38" height="36" alt="OUJI"><h1 data-en="Prices">Giá</h1><p data-en="By Excel file only, PG Lead only">Chỉ cập nhật bằng file Excel, chỉ PG Lead</p><div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-lang="both" title="Song ngữ Việt và Anh">VI+EN</button><button type="button" data-lang="vi" title="Tiếng Việt">VI</button><button type="button" data-lang="en" title="English">EN</button></div></header>
 <main class="wide"><div class="err" id="err" role="alert" hidden></div><div id="app" data-app hidden>
 <div class="tabs"><button type="button" data-tab="thieu" id="tth" hidden><span data-en="No price yet">Chưa có giá</span><em id="nth" class="w"></em></button><button type="button" data-tab="now"><span data-en="Current prices">Giá đang áp dụng</span></button><button type="button" data-tab="up"><span data-en="Upload prices">Cập nhật giá</span></button><button type="button" data-tab="su"><span data-en="History">Lịch sử</span></button></div>
 <section class="card" id="np" data-pane="thieu"></section>
@@ -13,7 +13,7 @@
 <section class="card" data-pane="su"><h2 data-en="Price history">Lịch sử giá</h2><p class="hp" data-en="For the chain or store chosen under Current prices.">Của chuỗi hoặc cửa hàng đang chọn ở tab Giá đang áp dụng.</p><div id="log"></div></section>
 <section class="card" data-pane="su" id="pb"><h2 data-en="Buy X get Y promotions entered earlier">Khuyến mãi mua X tặng Y đã nhập trước đây</h2><div id="pl"></div></section>
 </div></main>
-<script src="config.js?v=5"></script><script src="lang.js?v=40"></script><script src="admin.js?v=40"></script><script src="xl.js?v=40"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=41"></script><script src="admin.js?v=41"></script><script src="xl.js?v=41"></script><script>
 const nf=n=>Number(n).toLocaleString(LOC()),vn=d=>d.split('-').reverse().join('/');let D,TP,ST=null;
 const HD=PRH,tbl=TB,SP=s=>`<b>${esc(sku_(s))}</b>`,dd=d=>vn(d).slice(0,5),PER=x=>dd(x.from)+(x.to?' – '+dd(x.to):' '+T('trở đi','onwards'));let LM=60,LU=40,T1=0;
 const opts=all=>(all?`<option value="">${P('Tất cả chuỗi','All chains')}</option>`:'')+`<optgroup label="${P('Cả chuỗi','Whole chain')}">`+D.accounts.map(a=>`<option>${esc(a)}</option>`).join('')+`</optgroup><optgroup label="${P('Riêng 1 cửa hàng','One store only')}">`+D.stores.map(s=>`<option value="${esc(s[0])}">${esc(s[1])}</option>`).join('')+'</optgroup>';
