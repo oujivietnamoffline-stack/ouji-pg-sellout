@@ -124,5 +124,12 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Thứ tự đọc: kết luận, 4 số chính, phần thiếu nằm ở đâu, việc cần xử lý, bảng chuỗi và cửa hàng, từng ngày, nhãn hàng, SKU, năng suất PG. Tiêu đề mỗi phần tự viết theo số.
 - Màu ở cột Đạt so với nhịp tháng: từ 99,5% nhịp là xanh, từ 85% là vàng, dưới nữa là đỏ. Hai ngày đầu tháng chưa tính nhịp và dự kiến.
 - So với tuần trước, tháng trước lấy từ `compare_()`. Tháng trước nhập thiếu ngày (dưới 60%) thì không so.
-- Ảnh gửi sếp là bản tóm tắt, bỏ các phần có lớp `fu` và dòng `ro`. Ảnh đầy đủ nằm trong nút ⋯.
+- Ảnh gửi sếp: hàm `slides()` chia mỗi thông tin 1 ảnh khổ 4:5 (1080 x 1350), `set()` tự chỉnh cỡ chữ cho vừa khung. Chuyển từng ảnh đều có ngày và tên báo cáo. Muốn thêm ảnh thì thêm 1 lệnh `add(...)`.
 - Link trong menu tự gắn số bản `?v=` để trình duyệt không mở lại trang cũ.
+- Nút ngôn ngữ (VI+EN, VI, EN) nằm ở đầu mọi trang PG Lead. Báo cáo ngày chỉ có VI hoặc EN vì để gửi đi, lưu riêng trong `pg_rlang`.
+
+## Trang PG (`index.html`, `kiemkho.html`, `pwa.js`)
+- Thứ tự: hôm nay và cửa hàng, việc cần làm, mục tiêu hôm nay, ca (tự thu gọn khi đã có giờ), sản phẩm. Phím Enter nhảy sang ô kế tiếp.
+- Thanh dưới báo Chưa gửi, Đã gửi mấy giờ, hoặc Mất mạng. Gửi xong hiện hộp xác nhận.
+- Kiểm kho: mỗi món 1 dòng, có mục **Chưa đếm** để rà món còn sót.
+- `pwa.js` và `*.webmanifest`: gợi ý thêm trang ra màn hình chính. Bấm Để sau thì 30 ngày mới nhắc lại.

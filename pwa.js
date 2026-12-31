@@ -1,0 +1,8 @@
+// Gợi ý thêm trang vào màn hình chính để PG mở 1 chạm, không phải tìm lại link trong Zalo
+(()=>{const el=document.getElementById('ins');if(!el||matchMedia('(display-mode:standalone)').matches||navigator.standalone)return;
+const K='pg_ins',get=()=>{try{return +localStorage.getItem(K)||0}catch(e){return 0}},off=()=>{try{localStorage.setItem(K,Date.now())}catch(e){}el.hidden=true},ua=navigator.userAgent,zalo=/zalo/i.test(ua),ios=/iphone|ipad/i.test(ua),mob=ios||/android/i.test(ua);let ev=null;
+if(!mob||Date.now()-get()<30*864e5)return; // bấm Để sau thì 30 ngày mới nhắc lại
+const show=()=>{el.innerHTML=`<h2>${zalo?'Mở bằng trình duyệt để dùng đủ tính năng':'Mở nhanh hơn lần sau'}</h2><p class="hp" style="margin:0 0 10px">${zalo?`Bạn đang mở trong Zalo nên có thể không chụp ảnh được. Bấm nút <b>⋯</b> ở góc trên, chọn <b>Mở bằng trình duyệt</b>, rồi thêm trang ra màn hình chính.`:ev?'Thêm trang này ra màn hình chính, lần sau chạm 1 cái là vào nhập số.':ios?'Bấm nút <b>Chia sẻ</b> của Safari, chọn <b>Thêm vào MH chính</b>. Lần sau chạm 1 cái là vào.':'Bấm nút <b>⋮</b> của trình duyệt, chọn <b>Thêm vào màn hình chính</b>. Lần sau chạm 1 cái là vào.'}</p><div class="row" style="margin:0${ev?'':';grid-template-columns:1fr'}"><button type="button" data-io>Để sau</button>${ev?'<button type="button" class="on" data-iy>Thêm ngay</button>':''}</div>`;el.hidden=false};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!el.hidden)show()});
+el.onclick=async e=>{if('io' in e.target.dataset)off();if('iy' in e.target.dataset&&ev){ev.prompt();const r=await ev.userChoice;ev=null;if(r.outcome==='accepted')off();else show()}};
+setTimeout(show,1200)})();

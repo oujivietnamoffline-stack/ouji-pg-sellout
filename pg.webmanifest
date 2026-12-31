@@ -1,0 +1,29 @@
+{
+ "id": "index.html",
+ "name": "Ouji nhập số bán",
+ "short_name": "Ouji số bán",
+ "start_url": "index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b6b57",
+ "theme_color": "#0b6b57",
+ "lang": "vi",
+ "icons": [
+  {
+   "src": "f/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "f/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "f/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
