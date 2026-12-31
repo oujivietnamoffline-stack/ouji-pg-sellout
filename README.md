@@ -46,6 +46,7 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 ## Hàng tặng FOC (`foc.html`)
 - PG Lead chọn hàng tặng trong Master SKU (tab Master Data, cột SKU Code), chọn sản phẩm bán kèm, tỷ lệ mua tặng, lời dặn và nhập số lượng từng cửa hàng. Một lần gửi được nhiều món, mỗi món nhập theo thùng hoặc sản phẩm lẻ. Số sản phẩm mỗi thùng đọc từ tên SKU, ví dụ (48 Bags/Carton), sửa được và được nhớ lại. Tồn luôn tính theo sản phẩm lẻ. PG thấy thông báo khi mở trang nhập số, đếm rồi xác nhận số thực nhận, lúc đó mới cộng vào tồn FOC.
 - Mỗi ngày đi làm PG phải ghi số đã tặng (không tặng thì ghi 0), tồn tự trừ. Còn bằng hoặc dưới mức báo gần hết thì PG và PG Lead đều thấy.
+- Cuối ca PG ghi số đã tặng trong ngày, chọn được mọi SKU trong Master Data kể cả khi cửa hàng chưa có tồn món đó, hoặc tick Hôm nay không tặng. Tồn tính từ lần kiểm gần nhất, chưa kiểm thì từ lần nhận hàng đầu tiên. Số tặng trước mốc đó chỉ để xem, không trừ vào tồn. Trong ngày kiểm chỉ trừ phần tặng thêm sau khi đếm.
 - Kiểm tồn FOC là đợt riêng, không dính tới kiểm hàng bán. PG Lead chỉ mở đợt. PG thấy toàn bộ SKU trong Master Data, ghi món nào thì món đó tự vào danh sách hàng tặng của cửa hàng. Lần đếm đầu là tồn ban đầu, các lần sau so với sổ. Đếm lại trong cùng đợt thì thay số cũ. FOC không tính vào doanh thu và tồn SKU.
 - Lưu ở các tab FOC Items, FOC Shipments, FOC Usage, FOC Counts.
 
@@ -79,3 +80,10 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 
 ## Thư viện
 - `lib/exceljs.min.js` (ExcelJS 4.4.0, MIT), `lib/html2canvas.min.js` (html2canvas 1.4.1, MIT).
+
+## Ảnh báo giá sai
+- PG chụp bằng camera ngay trong trang, không chọn được ảnh có sẵn. Mỗi ảnh kèm vị trí và giờ chụp (cột Photo Info), in luôn lên ảnh. Trình duyệt trong Zalo có thể không mở được camera, khi đó mở bằng Chrome hoặc Safari.
+- PG Lead lưu vị trí chuẩn từng cửa hàng từ một ảnh đúng (property STORE_GEO). Sau đó ảnh chụp cách cửa hàng trên 1 km bị từ chối, trên 300 m báo đỏ, đã trừ sai số định vị.
+
+## Tốc độ
+- Trang PG chỉ đọc các dòng cần dùng (tháng này, 30 ngày, từ lần kiểm kho gần nhất). Mở link API thêm `?check=1` để xem số dòng và thời gian đọc.
