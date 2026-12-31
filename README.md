@@ -107,3 +107,15 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 - Tab **Chuỗi** > Sửa: tên và giờ ca của 1 chuỗi. Đổi tên nhiều chuỗi: sửa nhiều chuỗi 1 lần, xem trước rồi mới lưu. Tên mới được ghi vào mọi tab (số bán, giá, khuyến mãi, giờ ca, danh mục SKU...). Mã cửa hàng giữ nguyên.
 - Tab **Chuẩn hoá tên**: dò các tên viết lệch hoa thường, khoảng trắng, dấu ngoặc rồi đưa về 1 kiểu, tên nào cũng gõ lại theo ý được. Tên cũ và mới ghi ở tab `Data Clean Log`.
 - Chỉ sửa chữ, không đụng số lượng, giá, ngày, mã, PIN.
+
+## Giao diện (`app.css`, `theme.js`, `admin.js`)
+- Mọi màu lấy từ biến CSS (`--main`, `--rail`, `--card`...). Không viết mã màu cứng trong trang, nếu không chế độ tối sẽ bị lệch.
+- `theme.js` nạp trong `<head>`: 6 màu có sẵn, màu tự chọn, chế độ Sáng, Tối, Theo máy. Lưu trong `localStorage` (`pg_accent`, `pg_mode`) nên chỉ đổi trên máy đó. Màu quá nhạt được tự chỉnh đậm để đọc được.
+- Bảng báo cáo gửi Zalo (`#rp`) luôn nền trắng nhờ `uiPaper()`.
+- Menu PG Lead ở `admin.js`: máy tính là thanh bên trái, điện thoại là thanh dưới. Thêm trang mới thì thêm vào mảng `G`.
+- Danh sách dài: thêm `<input data-find="id">` là có ô tìm. Việc phụ gom vào `more(...)`. Bộ lọc thêm lớp `flt` thì tự thu gọn trên điện thoại.
+- Phông Ouji VN là bản chỉnh của Be Vietnam Pro, giấy phép OFL trong `f/OFL.txt`.
+
+## Xoá chuỗi, cửa hàng
+- Xoá là đưa vào mục **Đã xoá** (thuộc tính `BIN`), không đụng dữ liệu trong Sheet, khôi phục được.
+- **Xoá hẳn** bỏ cửa hàng, danh mục SKU, giá, giờ ca. Số bán, kiểm kho, PO cũ vẫn nằm trong Sheet nhưng không vào báo cáo. Mã cửa hàng đã xoá hẳn (`GONE`) không dùng lại.

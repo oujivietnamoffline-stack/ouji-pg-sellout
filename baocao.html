@@ -1,27 +1,27 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Báo cáo sell out ngày</title><link rel="stylesheet" href="app.css?v=35"><style>
-main{max-width:640px;padding:10px 8px 40px}#rp{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
-.hd{background:var(--main);color:#fff;padding:9px 10px}.hd b{font-size:17px;display:block}.hd span{font-size:13px}
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Báo cáo sell out ngày</title><link rel="stylesheet" href="app.css?v=36"><script src="theme.js?v=36"></script><style>
+main{max-width:640px;padding:10px 8px 40px}#rp{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.hd{background:var(--main);color:var(--on);padding:9px 10px}.hd b{font-size:17px;display:block}.hd span{font-size:13px}
 .k{display:grid;grid-template-columns:repeat(4,1fr)}.k div{padding:6px 3px 5px;text-align:center;border-bottom:1px solid var(--line)}.k div:not(:nth-child(4n+1)){border-left:1px solid var(--line)}.k div>span{display:block;font-size:12px;line-height:1.25;color:var(--mute)}.k b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #rp table{font-size:13px;table-layout:fixed}#rp th,#rp td{padding:3.5px 3px;vertical-align:middle}#rp th{font-size:11.5px;white-space:normal;line-height:1.2;vertical-align:bottom}#rp td:first-child,#rp th:first-child{padding-left:10px}#rp td:last-child,#rp th:last-child{padding-right:10px}
-#rp .t td{font-weight:700;background:var(--soft)}#rp .c td{font-weight:700;background:var(--bg)}#rp .we td{background:#f7faf9}#rp td.nw{white-space:nowrap;padding-right:0}#rp td a{color:inherit;text-decoration:none}#rp td.st{padding-right:0;padding-left:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rp .t td{font-weight:700;background:var(--soft)}#rp .c td{font-weight:700;background:var(--bg)}#rp .we td{background:var(--bg)}#rp td.nw{white-space:nowrap;padding-right:0}#rp td a{color:inherit;text-decoration:none}#rp td.st{padding-right:0;padding-left:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rp h2{margin:0;padding:14px 10px 4px;font-size:15px}.p{font-weight:700}.lo{color:var(--bad)}.ok{color:var(--main)}
 .nd{margin:0;padding:0 10px 2px 26px;font-size:14px}.nd li{margin:2px 0}
 .pn{display:block;font-weight:600}.pv{display:block;font-size:12px;color:var(--mute)}.sb{height:6px;margin-top:4px}.sb i{display:block;height:6px;background:var(--main);border-radius:0 3px 3px 0}
 #rp details summary{padding:9px 10px;font-size:13px;color:var(--main);font-weight:600;cursor:pointer}
 .ft{padding:9px 10px 10px;font-size:12px;line-height:1.4;color:var(--mute)}.ft p{margin:0 0 3px}.dc{padding:2px 10px 0}.dc svg{display:block;width:100%;height:auto}
 #im{display:block;width:100%;border:1px solid var(--line);border-radius:8px}
-</style></head><body>
-<header data-nav><h1>Báo cáo sell out ngày</h1></header>
+</style></head><body class="lead">
+<header data-nav><h1>Báo cáo ngày</h1></header>
 <main><div class="err" id="err" role="alert" hidden></div>
 <div id="app" data-app hidden>
 <section class="card"><div class="cur" id="cur"></div><div class="tools"><label>Ngày báo cáo<input type="date" id="d"></label><label>Xếp SKU theo<select id="by"><option value="g">Doanh số</option><option value="q">Số lượng</option></select></label><label style="flex:1 1 100%">Bảng từng ngày của<select id="sc"></select></label></div>
 <div class="tools sm" style="margin-top:10px"><button type="button" class="on" id="img">Tạo ảnh gửi Zalo</button><button type="button" id="cp">Chép tin nhắn</button><button type="button" id="xl">Tải Excel</button><button type="button" id="lg">English</button></div></section>
 <a class="note warn" id="wq" href="admin.html" style="display:block;font-weight:600;margin:0 0 12px" hidden></a>
-<section id="rp"></section></div>
+<section id="rp"></section><script>uiPaper(document.getElementById("rp"))</script></div>
 </main><dialog id="dg" aria-label="Ảnh báo cáo"><img id="im" alt="Ảnh báo cáo sell out"><p class="hp" style="margin:8px 0">Trên điện thoại có thể giữ vào ảnh để lưu.</p><div class="tools"><button type="button" class="on" id="sh">Chia sẻ</button><button type="button" id="sv">Tải ảnh</button><button type="button" id="cl">Đóng</button></div></dialog>
-<script src="config.js?v=5"></script><script>let EN=false;try{EN=localStorage.getItem('pg_lang')==='en'}catch(e){}</script><script src="admin.js?v=35"></script><script src="xl.js?v=35"></script><script>
+<script src="config.js?v=5"></script><script>let EN=false;try{EN=localStorage.getItem('pg_lang')==='en'}catch(e){}</script><script src="admin.js?v=36"></script><script src="xl.js?v=36"></script><script>
 let D,V;
 const T=(v,e)=>EN?e:v,nf=n=>fx(Math.round(n)||0,0,0),mil=n=>ms(n,1),tm=n=>usd()?ms(n):fx(n/1e6,0,0),un=()=>usd()?'USD':T('triệu đồng','VND million'),u1=()=>usd()?'USD':T('tr','M'),pc=(a,b)=>b?Math.round(a/b*100):null,dm=d=>d.slice(8)+'/'+d.slice(5,7),wd=d=>T(['CN','T2','T3','T4','T5','T6','T7'],['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])[new Date(d+'T12:00:00Z').getUTCDay()];
 const short=s=>s.replace('Co.opXtra','Co.op').replace('Nguyen Van Linh','NV Linh').replace('Phan Huy Ich','PH Ich').replace('Ta Quang Buu','TQ Buu').replace(' Mall',''),sku=s=>s.replace(/\s*[（(][^（()）]*(carton)[^（()）]*[)）]\s*/gi,'').replace(/\s+/g,' ').trim();
