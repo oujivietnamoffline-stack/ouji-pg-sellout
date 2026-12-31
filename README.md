@@ -119,3 +119,10 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 ## Xoá chuỗi, cửa hàng
 - Xoá là đưa vào mục **Đã xoá** (thuộc tính `BIN`), không đụng dữ liệu trong Sheet, khôi phục được.
 - **Xoá hẳn** bỏ cửa hàng, danh mục SKU, giá, giờ ca. Số bán, kiểm kho, PO cũ vẫn nằm trong Sheet nhưng không vào báo cáo. Mã cửa hàng đã xoá hẳn (`GONE`) không dùng lại.
+
+## Báo cáo ngày (`baocao.html`)
+- Thứ tự đọc: kết luận, 4 số chính, phần thiếu nằm ở đâu, việc cần xử lý, bảng chuỗi và cửa hàng, từng ngày, nhãn hàng, SKU, năng suất PG. Tiêu đề mỗi phần tự viết theo số.
+- Màu ở cột Đạt so với nhịp tháng: từ 99,5% nhịp là xanh, từ 85% là vàng, dưới nữa là đỏ. Hai ngày đầu tháng chưa tính nhịp và dự kiến.
+- So với tuần trước, tháng trước lấy từ `compare_()`. Tháng trước nhập thiếu ngày (dưới 60%) thì không so.
+- Ảnh gửi sếp là bản tóm tắt, bỏ các phần có lớp `fu` và dòng `ro`. Ảnh đầy đủ nằm trong nút ⋯.
+- Link trong menu tự gắn số bản `?v=` để trình duyệt không mở lại trang cũ.

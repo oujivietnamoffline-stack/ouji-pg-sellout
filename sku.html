@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
-<title>PG Lead: danh mục SKU</title><link rel="stylesheet" href="app.css?v=36"><script src="theme.js?v=36"></script><style>
+<title>PG Lead: danh mục SKU</title><link rel="stylesheet" href="app.css?v=37"><script src="theme.js?v=37"></script><style>
 main{padding-bottom:150px}.sl{display:grid;gap:0 28px}@media(min-width:900px){.sl{grid-template-columns:1fr 1fr}}
 .sl label{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink);cursor:pointer}.sl input{width:22px;height:22px;min-height:22px;margin:0;flex:none}.sl span.vi{font-size:12.5px}
 </style></head><body class="lead">
@@ -12,7 +12,7 @@ main{padding-bottom:150px}.sl{display:grid;gap:0 28px}@media(min-width:900px){.s
 <section class="card"><h2 data-en="Option 2: tick on this page">Cách 2: tick chọn trên web</h2><div class="tools"><label style="flex:2 1 200px"><span data-en="Search by name or code">Tìm theo tên hoặc mã</span><input id="q" type="search" autocomplete="off"></label><label><span data-en="Show">Hiện</span><select id="sw"></select></label><button type="button" id="rs" hidden><span data-en="Use the chain list">Lấy lại theo chuỗi</span></button></div><div class="sl" id="l" style="margin-top:10px"></div></section>
 <div class="bar"><div><p id="sum"></p><button type="button" class="pri" id="save" disabled><span data-en="Save product list">Lưu danh mục</span></button></div></div>
 </div></main>
-<script src="config.js?v=5"></script><script src="lang.js?v=36"></script><script src="admin.js?v=36"></script><script src="xl.js?v=36"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=37"></script><script src="admin.js?v=37"></script><script src="xl.js?v=37"></script><script>
 let D,S,W=new Set,U=new URLSearchParams(location.search),M={};
 const cur=()=>new Set(S.skus),dif=()=>{const c=cur();return{add:[...W].filter(k=>!c.has(k)),del:[...c].filter(k=>!W.has(k))}},chn=()=>S.code?D.chains.find(c=>c.name===S.chain)||{skus:[]}:null;
 async function load(k){D=await api({action:'skuview'});M=Object.fromEntries(D.master.map(x=>[x[0],x]));pick(k||U.get('store')||U.get('chain')||(S&&(S.code||S.name))||(D.chains[0]||{}).name)}
