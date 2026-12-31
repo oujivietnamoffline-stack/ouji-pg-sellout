@@ -97,3 +97,6 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 ## Đề xuất đặt hàng (kho.html)
 - Tồn, số bán, PO luôn lưu theo số lẻ (chai, túi, hộp). Số lẻ trong 1 thùng lấy ở cột Packing Size của Master Data, sửa trong Sheet là web nhận ngay. Trang kiểm kho và kiểm chéo nhập được thùng và lẻ, máy chủ tự đổi, mọi lần gửi đều có bảng xác nhận.
 - Đề xuất = bán TB/ngày × (ngày giao + ngày đủ bán) − tồn − đang giao, làm tròn lên thùng.
+
+## Mở đợt kiểm
+- `dot.js`, dùng ở kho.html và foc.html: chọn cả chuỗi hoặc từng cửa hàng, cho hàng bán, FOC hoặc cả hai.

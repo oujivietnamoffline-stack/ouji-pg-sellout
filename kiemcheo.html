@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Kiểm chéo</title><link rel="stylesheet" href="app.css?v=31"><style>.xr{padding:12px 0;border-top:1px solid var(--line)}.xr b{display:block;font-size:15px;line-height:1.3}.xr small{display:block;font-size:13px;color:var(--mute)}</style></head><body>
+<title>Kiểm chéo</title><link rel="stylesheet" href="app.css?v=32"><style>.xr{padding:12px 0;border-top:1px solid var(--line)}.xr b{display:block;font-size:15px;line-height:1.3}.xr small{display:block;font-size:13px;color:var(--mute)}</style></head><body>
 <header><h1>Kiểm chéo</h1><p id="who">Đăng nhập để bắt đầu</p></header>
 <main><div class="err" id="err" role="alert" hidden></div><div id="ld" class="ld" role="status" hidden><i></i>Đang tải dữ liệu…</div><button type="button" id="rt" class="pri" style="margin-bottom:12px" hidden>Thử lại</button>
 <form class="card" id="login" hidden><h2>Đăng nhập</h2><div class="row"><label>Mã nhân viên<input id="id" autocapitalize="characters" autocomplete="username" placeholder="VNP01" required></label><label>Mã PIN<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label></div><button class="pri">Vào kiểm chéo</button></form>
@@ -10,7 +10,7 @@
 <section class="card"><b>Ảnh kệ hàng</b><p class="hp" id="phn" style="margin:4px 0 0"></p><div id="phb"></div><label style="margin-top:12px">Ghi chú<textarea id="n" rows="2" maxlength="300"></textarea></label></section>
 <div class="bar"><div><p id="sum"></p><button class="pri" id="s">Gửi số kiểm chéo</button></div></div></form></div>
 <p><a href="index.html" id="bk">Quay lại nhập sell out</a></p></main>
-<script src="config.js?v=5"></script><script src="cam.js?v=31"></script><script>
+<script src="config.js?v=5"></script><script src="cam.js?v=32"></script><script>
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},raw(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const LEAD=new URLSearchParams(location.search).has('lead');let D,X,V={},cred=LEAD?{key:LS.raw('pg_admin')}:LS.get('pg_cred');
