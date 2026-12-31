@@ -1,26 +1,27 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Kiểm chéo</title><link rel="stylesheet" href="app.css?v=29"><style>.xr{display:grid;grid-template-columns:1fr 100px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.xr b{display:block;font-size:15px;line-height:1.3}.xr small{display:block;font-size:13px;color:var(--mute)}.xr input{text-align:center}</style></head><body>
+<title>Kiểm chéo</title><link rel="stylesheet" href="app.css?v=30"><style>.xr{display:grid;grid-template-columns:1fr 100px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.xr b{display:block;font-size:15px;line-height:1.3}.xr small{display:block;font-size:13px;color:var(--mute)}.xr input{text-align:center}</style></head><body>
 <header><h1>Kiểm chéo</h1><p id="who">Đăng nhập để bắt đầu</p></header>
 <main><div class="err" id="err" role="alert" hidden></div><div id="ld" class="ld" role="status" hidden><i></i>Đang tải dữ liệu…</div><button type="button" id="rt" class="pri" style="margin-bottom:12px" hidden>Thử lại</button>
 <form class="card" id="login" hidden><h2>Đăng nhập</h2><div class="row"><label>Mã nhân viên<input id="id" autocapitalize="characters" autocomplete="username" placeholder="VNP01" required></label><label>Mã PIN<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label></div><button class="pri">Vào kiểm chéo</button></form>
 <div class="note" id="ok" hidden></div>
 <div id="app" hidden><section class="card" id="ts"><label>Cửa hàng cần đếm<select id="t"></select></label></section>
-<form id="f" novalidate><section class="card"><p class="hp" style="margin-top:0">Đếm toàn bộ hàng trên kệ và trong kho ngay lúc này, ghi tổng số sản phẩm lẻ. Hết hàng thì ghi 0.</p><div id="l"></div></section>
+<form id="f" novalidate><section class="card"><p class="hp" style="margin-top:0">Đếm toàn bộ hàng trên kệ và trong kho ngay lúc này, ghi tổng số lẻ (số chai, túi hoặc hộp). Đừng ghi số thùng. Hết hàng thì ghi 0.</p><div id="l"></div></section>
 <section class="card"><b>Ảnh kệ hàng</b><p class="hp" id="phn" style="margin:4px 0 0"></p><div id="phb"></div><label style="margin-top:12px">Ghi chú<textarea id="n" rows="2" maxlength="300"></textarea></label></section>
 <div class="bar"><div><p id="sum"></p><button class="pri" id="s">Gửi số kiểm chéo</button></div></div></form></div>
 <p><a href="index.html" id="bk">Quay lại nhập sell out</a></p></main>
-<script src="config.js?v=5"></script><script src="cam.js?v=29"></script><script>
+<script src="config.js?v=5"></script><script src="cam.js?v=30"></script><script>
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},raw(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const LEAD=new URLSearchParams(location.search).has('lead');let D,X,V={},cred=LEAD?{key:LS.raw('pg_admin')}:LS.get('pg_cred');
 const err=m=>{$('err').hidden=!m;$('err').textContent=m||'';if(m)$('err').scrollIntoView({block:'center'})};
 async function api(o){for(let n=0;;n++)try{if(!window.API_URL)throw Error('Chưa cấu hình API_URL trong config.js');let j;try{j=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({...cred,...o})})).json()}catch(e){throw Error(navigator.onLine?'Không nối được với máy chủ. Thử lại sau ít phút, nếu vẫn lỗi báo PG Lead.':'Mất mạng. Số đã nhập vẫn được giữ trên máy, hãy gửi lại khi có mạng.')}if(!j.ok)throw Error(/^Yêu cầu không hợp lệ/.test(j.error)?'Máy chủ chưa cập nhật bản mới. Báo PG Lead.':j.error);return j}catch(e){if(n>3||!/^Hệ thống đang bận/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1000+Math.random()*3000))}}
+const UNI=v=>{const u=String(v||'').split('·').pop().trim().toLowerCase();return /^(chai|túi|hộp|hũ)$/.test(u)?u:'sản phẩm'},PKN=n=>{const m=/[（(]\s*(\d+)\s*[a-z]*\s*\/\s*(?:carton|ctn)/i.exec(n||'');return m?+m[1]:0};
 const dk=()=>'pg_xc_'+X.task,PB=camBox($('phb'),{max:5,label:()=>`${X.storeName} · ${D.name}`,hint:'Chụp rõ cả kệ hàng.',err});
 async function load(){err('');D=await api({action:'xcopen'});if(!LEAD)LS.set('pg_cred',cred);$('login').hidden=true;$('app').hidden=!D.tasks.length;$('who').textContent=D.name;if(!D.tasks.length){if($('ok').hidden){$('ok').hidden=false;$('ok').textContent='Hiện không có việc kiểm chéo nào.'}return}
   const v=$('t').value;$('t').innerHTML=D.tasks.map(t=>`<option value="${esc(t.task)}">${esc(t.storeName)}, ${t.skus.length} SKU</option>`).join('');if(D.tasks.some(t=>t.task===v))$('t').value=v;pick()}
 function pick(){X=D.tasks.find(t=>t.task===$('t').value);V=LS.get(dk())||{};PB.clear();$('phn').textContent=(LEAD?'Không bắt buộc với PG Lead. ':'Bắt buộc, tối đa 5 ảnh. ')+'Chụp trực tiếp tại cửa hàng, có bật định vị. Trang chỉ lấy vị trí lúc bạn chụp.';
-  $('l').innerHTML=X.skus.map(s=>`<div class="xr"><div><b>${esc(s[1])}</b><small>${esc(s[2])}</small><small>${esc(s[0])}</small></div><input inputmode="numeric" maxlength="5" data-k="${esc(s[0])}" value="${esc(V[s[0]]??'')}" aria-label="Số đếm ${esc(s[1])}"></div>`).join('');sum()}
+  $('l').innerHTML=X.skus.map(s=>`<div class="xr"><div><b>${esc(s[1])}</b><small>${esc(s[2])}</small><small>${esc(s[0])}${PKN(s[1])?` · 1 thùng = ${PKN(s[1])} ${UNI(s[2])}`:''}</small></div><label style="text-align:center">Số ${UNI(s[2])}<input inputmode="numeric" maxlength="5" data-k="${esc(s[0])}" value="${esc(V[s[0]]??'')}" aria-label="Số ${UNI(s[2])} ${esc(s[1])}"></label></div>`).join('');sum()}
 const sum=()=>$('sum').textContent=`Đã đếm ${X.skus.filter(s=>V[s[0]]).length}/${X.skus.length} SKU`;
 $('t').onchange=pick;$('l').oninput=e=>{const k=e.target.dataset.k;e.target.value=V[k]=e.target.value.replace(/\D/g,'');LS.set(dk(),V);sum()};
 $('f').onsubmit=async e=>{e.preventDefault();err('');const m=X.skus.find(s=>!V[s[0]]);if(m){err(`Chưa đếm ${m[1]}. Hết hàng thì ghi 0.`);const i=document.querySelector(`[data-k="${CSS.escape(m[0])}"]`);i.scrollIntoView({block:'center'});i.focus({preventScroll:true});return}
