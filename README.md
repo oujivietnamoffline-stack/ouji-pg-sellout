@@ -152,3 +152,6 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 ## Logo
 - `f/logo.png` (biểu tượng), `f/logo-chu.png` (chữ OUJI), `f/logo-full.png` (đủ cả hai), cắt từ file logo gốc. Nền đậm và chế độ tối tự đổi sang bản trắng bằng CSS.
 - Icon: `f/ouji-64.png` cho tab trình duyệt, `f/ouji-180/192/512.png` và `ouji-mask.png` khi thêm web ra màn hình chính. Đổi icon thì đặt tên file mới để máy không giữ icon cũ.
+
+## Duyệt giá hàng loạt (V38)
+Trang Duyệt giá: xem Tất cả, Theo PG hoặc Theo cửa hàng; bấm tên là chọn hết yêu cầu của người đó, cửa hàng đó. Thanh dưới cùng có Duyệt và Không duyệt. Yêu cầu không có giá 1 sản phẩm, hoặc cùng món cùng nơi trùng ngày mà giá báo khác nhau, thì được để lại cho PG Lead duyệt từng cái. Lệnh máy chủ là `pricebulk`; máy chủ bản cũ chưa có thì trang gửi lần lượt từng `pricedo`.

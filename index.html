@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
-<title>PG nhập sell out</title><link rel="stylesheet" href="app.css?v=41"><link rel="manifest" href="pg.webmanifest"><link rel="apple-touch-icon" href="f/ouji-180.png"><link rel="icon" href="f/ouji-64.png"><script src="theme.js?v=41"></script></head><body>
-<header><img class="lgo" src="f/logo.png?v=41" width="38" height="36" alt="OUJI"><h1 data-en="Daily sales">Số bán hằng ngày</h1><p id="who"></p><div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-lang="both" title="Song ngữ Việt và Anh">VI+EN</button><button type="button" data-lang="vi" title="Tiếng Việt">VI</button><button type="button" data-lang="en" title="English">EN</button></div></header>
+<title>PG nhập sell out</title><link rel="stylesheet" href="app.css?v=42"><link rel="manifest" href="pg.webmanifest"><link rel="apple-touch-icon" href="f/ouji-180.png"><link rel="icon" href="f/ouji-64.png"><script src="theme.js?v=42"></script></head><body>
+<header><img class="lgo" src="f/logo.png?v=42" width="38" height="36" alt="OUJI"><h1 data-en="Daily sales">Số bán hằng ngày</h1><p id="who"></p><div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-lang="both" title="Song ngữ Việt và Anh">VI+EN</button><button type="button" data-lang="vi" title="Tiếng Việt">VI</button><button type="button" data-lang="en" title="English">EN</button></div></header>
 <main>
 <div class="err" id="err" role="alert" hidden></div>
 <div id="ld" class="ld" role="status" hidden><i></i><span data-en="Loading…">Đang tải dữ liệu…</span></div><button type="button" id="rt" class="pri" style="margin-bottom:12px" hidden><span data-en="Try again">Thử lại</span></button>
-<form class="card" id="login"><img class="lgf" src="f/logo-full.png?v=41" alt="OUJI"><h2 data-en="Sign in">Đăng nhập</h2>
+<form class="card" id="login"><img class="lgf" src="f/logo-full.png?v=42" alt="OUJI"><h2 data-en="Sign in">Đăng nhập</h2>
 <div class="row"><label><span data-en="Employee code">Mã nhân viên</span><input id="id" autocapitalize="characters" autocomplete="username" placeholder="VNP01" required></label><label><span data-en="PIN">Mã PIN</span><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label></div>
 <button class="pri"><span data-en="Start">Vào nhập số</span></button><p class="hp" style="margin:12px 0 0" data-en="This phone remembers you. Forgot your PIN? Ask the PG Lead for a new one.">Máy này nhớ tài khoản, lần sau vào thẳng. Quên PIN thì nhờ PG Lead cấp lại.</p></form>
 <section class="card" id="ins" hidden></section>
@@ -41,7 +41,7 @@
 <label style="margin-top:10px"><span data-en="Note">Ghi chú</span><textarea id="p_w" rows="2" maxlength="300"></textarea></label>
 <div class="err" id="p_x" role="alert" style="margin:10px 0 0;white-space:pre-line" hidden></div>
 <div class="row" style="margin:14px 0 0"><button type="button" id="p_c"><span data-en="Close">Đóng</span></button><button class="pri" id="p_s" style="min-height:48px;font-size:16px"></button></div></form></dialog>
-<script src="config.js?v=5"></script><script src="lang.js?v=41"></script><script src="pg.js?v=41"></script><script src="cam.js?v=41"></script><script>
+<script src="config.js?v=5"></script><script src="lang.js?v=42"></script><script src="pg.js?v=42"></script><script src="cam.js?v=42"></script><script>
 const TXT=['promo','comp','feedback','issue','photo'];
 let D=null,SM={},items=[],shown=new Set(),allOn=false,BF='',MSG=null,DR=false,DT=false,DO=false,CAO=false,FV={},FZ=false,FNO=false,BAD='',was='',NOS=false;
 const val=v=>v===''||v==null?0:Number(v),dk=()=>'pg_draft_'+cred.id+D.date+D.store,SK=k=>SM[k]||[k,k,'',null,'',0,'',''],price=k=>SK(k)[3],full=k=>{const s=SK(k);return s[5]>s[3]?s[5]:0};
@@ -81,8 +81,8 @@ function jobs(){const L=[],N=newsN(),fr=D.foc&&D.foc.req,xc=D.xc||[],ms=(D.miss|
   if(ms.length)L.push(`<div class="job r nb"><span><b>${T('Bạn có ca mà chưa nhập số','You had a shift but sent no numbers')}</b><small>${T('Bấm vào ngày để nhập bù, PG Lead duyệt là xong.','Tap a day to enter it. The PG Lead approves it.')}</small><span class="chips">${ms.map(d=>`<button type="button" data-md="${d}">${wd_(d)} ${dm(d)}</button>`).join('')}</span></span></div>`);
   ((D.price||{}).chk||[]).forEach(c=>B(`data-ck="${esc(c.id)}"`,T('Chụp giá trên kệ','Photograph the shelf price')+': '+esc(sku_(c.name)),`${esc(c.storeName)}${c.ask?'. '+esc(c.ask):''}`));
   if(N.length&&!FNO)B('data-fno',T(`PG Lead gửi ${N.length} món hàng tặng`,`${N.length} free gift${N.length>1?'s':''} on the way`),T('Nhận hàng rồi thì mở ra đếm và xác nhận','Open this to count and confirm once you have them'));
-  if(D.countReq||fr)A('kiemkho.html?v=41',D.countReq&&fr?T('Kiểm kho hàng bán và hàng tặng','Count goods and free gifts'):fr?T('Kiểm hàng tặng','Count free gifts'):T('Kiểm kho hàng bán','Count goods in stock'),T('PG Lead đang mở đợt kiểm','The PG Lead has opened a count'));
-  if(xc.length)A('kiemcheo.html?v=41',T('Kiểm chéo ở','Cross-check at')+' '+xc.map(esc).join(', '),T('Mở khi bạn tới cửa hàng đó','Open it when you are at that store'));
+  if(D.countReq||fr)A('kiemkho.html?v=42',D.countReq&&fr?T('Kiểm kho hàng bán và hàng tặng','Count goods and free gifts'):fr?T('Kiểm hàng tặng','Count free gifts'):T('Kiểm kho hàng bán','Count goods in stock'),T('PG Lead đang mở đợt kiểm','The PG Lead has opened a count'));
+  if(xc.length)A('kiemcheo.html?v=42',T('Kiểm chéo ở','Cross-check at')+' '+xc.map(esc).join(', '),T('Mở khi bạn tới cửa hàng đó','Open it when you are at that store'));
   const n=L.length+(ms.length?ms.length-1:0);$('jb').hidden=!L.length;$('jb').innerHTML=L.length?`<h2>${T(`Việc cần làm (${n})`,`To do (${n})`)}</h2>${L.join('')}`:''}
 /* ---------- ca làm việc ---------- */
 const isW=c=>/^\d/.test(c||''),CA={OFF:['Nghỉ','Off'],AL:['Phép','Leave'],UL:['Nghỉ KL','Unpaid'],SL:['Nghỉ ốm','Sick'],H:['Lễ','Holiday']},cn=c=>isW(c)?Q1('Ca ','Shift ')+c:CA[c]?Q1(...CA[c]):c||'–';
@@ -206,7 +206,7 @@ $('form').onsubmit=async e=>{e.preventDefault();err('');const p=pack(),A=ask(),w
     MSG=()=>A?['warn',T(`Đã gửi yêu cầu sửa ngày ${d} lúc ${at}. Chờ PG Lead duyệt, số hiện có chưa thay đổi.`,`Request for ${d} sent at ${at}. Waiting for the PG Lead, current numbers stay the same.`)]:['',off?T(`Đã báo nghỉ lúc ${at}. Trong hôm nay bạn vẫn sửa được.`,`Day off sent at ${at}. You can still change it today.`):T(`Đã gửi lúc ${at}: ${fm(q)} sản phẩm, ${dg(g)}. Trong hôm nay bạn vẫn sửa được.`,()=>`Sent at ${at}: ${fm(q)} units, ${dg(g)}. You can still change it today.`)];state();if(!A)sent(p,r,MN);scrollTo(0,0)}
   catch(x){if(/đã qua/.test(x.message))try{await load(D.date,D.store)}catch(z){}err(x.message)}btn()};
 /** Báo đã gửi rõ ràng, nhắc luôn việc còn lại trong ngày */
-function sent(p,r,[g,min]){let d=$('okd');if(!d){d=document.createElement('dialog');d.id='okd';document.body.append(d);d.onclick=e=>{if(e.target===d||e.target.closest('#okx'))d.close()}}const off=p.att==='Off',q=items.reduce((a,i)=>a+paid(i),0),fr=D.foc&&D.foc.req,todo=[(D.countReq||fr)&&['kiemkho.html?v=41',D.countReq&&fr?T('Kiểm kho và hàng tặng','Count goods and free gifts'):fr?T('Kiểm hàng tặng','Count free gifts'):T('Kiểm kho','Count stock')],(D.xc||[]).length&&['kiemcheo.html?v=41',T('Kiểm chéo ở','Cross-check at')+' '+D.xc.map(esc).join(', ')]].filter(Boolean);
+function sent(p,r,[g,min]){let d=$('okd');if(!d){d=document.createElement('dialog');d.id='okd';document.body.append(d);d.onclick=e=>{if(e.target===d||e.target.closest('#okx'))d.close()}}const off=p.att==='Off',q=items.reduce((a,i)=>a+paid(i),0),fr=D.foc&&D.foc.req,todo=[(D.countReq||fr)&&['kiemkho.html?v=42',D.countReq&&fr?T('Kiểm kho và hàng tặng','Count goods and free gifts'):fr?T('Kiểm hàng tặng','Count free gifts'):T('Kiểm kho','Count stock')],(D.xc||[]).length&&['kiemcheo.html?v=42',T('Kiểm chéo ở','Cross-check at')+' '+D.xc.map(esc).join(', ')]].filter(Boolean);
   d.innerHTML=`<div class="okc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div><h2>${off?T('Đã báo nghỉ','Day off sent'):past()?T('Đã gửi số ngày '+vd(),'Numbers sent for '+vd()):T('Đã gửi số hôm nay','Today is sent')}</h2>${off?'':`<p class="okn">${T(`${fm(q)} sản phẩm`,()=>`${fm(q)} unit${q===1?'':'s'}`)}, <b>${dg(g)}</b></p>${min>0?`<p class="hp" style="margin:0 auto">${g>=min?T('Đạt mức cần bán hôm nay. Tốt lắm!','You reached today\'s minimum. Well done!'):T(`Còn ${tr(min-g)} nữa mới đạt mức hôm nay.`,()=>`${tr(min-g)} below today's minimum.`)}</p>`:''}`}<p class="hp" style="margin:10px auto 0">${T(`Gửi lúc ${r.at.slice(11,16)}. Bán thêm thì sửa số rồi cập nhật, tới hết hôm nay.`,`Sent at ${r.at.slice(11,16)}. If you sell more, update the numbers until the end of today.`)}</p>${todo.map(x=>`<a class="note warn" href="${x[0]}"><b>${x[1]}</b></a>`).join('')}<button type="button" class="pri" id="okx" style="margin-top:16px">${T('Xong','Done')}</button>`;d.showModal()}
 /* ---------- vào trang ---------- */
 const go0=pgBoot(load,()=>D),go=async(d,s)=>{const ok=await go0(d,s);if(!ok&&D){$('date').value=D.date;$('store').value=D.store}return ok};
@@ -216,4 +216,4 @@ $('logout').onclick=()=>{LS.del('pg_cred');location.reload()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&!document.querySelector('dialog[open]')&&new Date(Date.now()+7*36e5).toISOString().slice(0,10)!==D.today)go()});
 const u=new URLSearchParams(location.search).get('pg');if(u)$('id').value=u;
 if(cred&&(!u||u.toUpperCase()===cred.id)){$('login').hidden=true;go()}
-</script><script src="pwa.js?v=41"></script></body></html>
+</script><script src="pwa.js?v=42"></script></body></html>
