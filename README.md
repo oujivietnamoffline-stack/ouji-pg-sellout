@@ -155,3 +155,6 @@ Nếu không thấy lựa chọn "Anyone", tài khoản Google công ty đang ch
 
 ## Duyệt giá hàng loạt (V38)
 Trang Duyệt giá: xem Tất cả, Theo PG hoặc Theo cửa hàng; bấm tên là chọn hết yêu cầu của người đó, cửa hàng đó. Thanh dưới cùng có Duyệt và Không duyệt. Yêu cầu không có giá 1 sản phẩm, hoặc cùng món cùng nơi trùng ngày mà giá báo khác nhau, thì được để lại cho PG Lead duyệt từng cái. Lệnh máy chủ là `pricebulk`; máy chủ bản cũ chưa có thì trang gửi lần lượt từng `pricedo`.
+
+## Giao PG kiểm tra giá (V39)
+Trang Duyệt giá, tab Giao PG kiểm tra giá: chọn chuỗi, cửa hàng, sản phẩm (món vừa đổi giá, tất cả hoặc từng món), hạn và lời dặn. PG thấy việc ở đầu trang nhập số, làm ở `kiemgia.html`: từng sản phẩm chọn Đúng giá, Khác giá hoặc Không có trên kệ, kèm ảnh chụp tại cửa hàng. Khác giá thì gửi qua hộp báo giá dùng chung `giake.js` nên vào thẳng tab Chờ duyệt. Dữ liệu ở tab Price Rounds và Price Round Results, tự tạo khi dùng lần đầu. Phần giao diện của PG Lead nằm ở `dotgia.js`.
